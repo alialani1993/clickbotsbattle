@@ -67,7 +67,7 @@
     // for `life` seconds; clicking it crits (×CRIT_MULT) and uses it up. A broken plate only
     // comes back once its whole chunk is repaired (no farming one divider).
     // Targeting Matrix (per stack): zones `matrixGrow` bigger and `matrixLife` seconds longer.
-    CRIT_ZONE: { plates: 10, radius: 0.15, life: 2.5, matrixGrow: 0.25, matrixLife: 1 },
+    CRIT_ZONE: { plates: 5, radius: 0.15, life: 2.5, matrixGrow: 0.25, matrixLife: 1 },
     OVERCLOCK_MULT: 2,
 
     // CPU opponent difficulty.
