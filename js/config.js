@@ -59,6 +59,9 @@
     // Full slots = you can't buy another active until you use one.
     ABILITY_SLOTS: 2,
 
+    // Mech artwork (transparent PNGs facing right; the enemy's is mirrored automatically).
+    MECH_ART: { me: 'assets/mech-blue.png', op: 'assets/mech-red.png' },
+
     // Armor plates + crit zones: each bot's HP is split into `plates` equal chunks. When your
     // damage breaks a plate (HP drops below a divider), a crit zone opens for you on that bot
     // for `life` seconds; clicking it crits (×CRIT_MULT) and uses it up. A broken plate only

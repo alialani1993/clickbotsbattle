@@ -22,9 +22,9 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: var(--font);
   color: var(--text);
-  background:
+  background: var(--body-bg,
     radial-gradient(1200px 600px at 50% -10%, #23306b 0%, transparent 60%),
-    linear-gradient(var(--bg), var(--bg));
+    linear-gradient(var(--bg), var(--bg)));
   overflow: hidden;
   -webkit-user-select: none; user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -116,12 +116,12 @@ body.fixed-stage #game {
   width: var(--stage-w); height: var(--stage-h);
   transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
   border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
-  background:
+  background: var(--stage-bg,
     radial-gradient(900px 500px at 50% -20%, #23306b 0%, transparent 60%),
-    var(--bg);
-  box-shadow: 0 30px 90px rgba(0,0,0,.65), 0 0 0 6px rgba(42,53,102,.25);
+    var(--bg));
+  box-shadow: 0 30px 90px rgba(0,0,0,.65), 0 0 0 6px var(--stage-ring, rgba(42,53,102,.25));
 }
-body.fixed-stage { background: radial-gradient(1400px 800px at 50% 40%, #151c3d 0%, #070a16 70%); }
+body.fixed-stage { background: var(--page-bg, radial-gradient(1400px 800px at 50% 40%, #151c3d 0%, #070a16 70%)); }
 
 #game { flex-direction: column; }
 .hud {
@@ -157,17 +157,18 @@ body.fixed-stage { background: radial-gradient(1400px 800px at 50% 40%, #151c3d 
   flex: 1; min-height: 0;
   display: grid; grid-template-columns: 1fr minmax(110px, .7fr) 1fr; align-items: center;
   padding: 8px 12px; position: relative;
-  background:
+  background: var(--arena-bg,
     linear-gradient(transparent 62%, rgba(51,230,176,.05) 62%),
     repeating-linear-gradient(90deg, transparent 0 59px, rgba(120,140,255,.06) 59px 60px),
-    repeating-linear-gradient(0deg, transparent 0 59px, rgba(120,140,255,.06) 59px 60px);
+    repeating-linear-gradient(0deg, transparent 0 59px, rgba(120,140,255,.06) 59px 60px));
 }
 .lane { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .target { position: relative; cursor: pointer; touch-action: manipulation; }
 .bot { width: min(30cqw, 36cqh, 260px); aspect-ratio: 1 / 1.05; }
 .node { width: min(22cqw, 26cqh, 170px); aspect-ratio: 1; }
-.bot svg, .node svg { width: 100%; height: 100%; display: block; pointer-events: none; overflow: visible; }
-.bot.op svg { transform: scaleX(-1); }
+.bot .mech, .node svg { width: 100%; height: 100%; display: block; pointer-events: none; overflow: visible; }
+.bot img.mech { object-fit: contain; -webkit-user-drag: none; user-select: none; }
+.bot.op .mech { transform: scaleX(-1); }   /* mirror: other effects use scale/rotate/translate so they don't undo this */
 .action-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--muted); }
 .lane.me .action-label { color: var(--me); }
 .lane.op .action-label { color: var(--op); }
@@ -182,10 +183,10 @@ body.fixed-stage { background: radial-gradient(1400px 800px at 50% 40%, #151c3d 
 
 /* hit/heal/press feedback */
 .target.press { animation: press .09s ease-out; }
-.bot.hit svg { animation: shake .18s; filter: brightness(2.2) saturate(.3); }
-.bot.healed svg { filter: drop-shadow(0 0 14px var(--heal)); }
+.bot.hit .mech { animation: shake .18s; filter: brightness(2.2) saturate(.3); }
+.bot.healed .mech { filter: drop-shadow(0 0 14px var(--heal)); }
 .node.mined svg { animation: gem .14s; }
-.bot.dead svg { animation: die .9s forwards; }
+.bot.dead .mech { animation: die .9s forwards; }
 .bot .shield-bubble {
   position: absolute; inset: -8%; border-radius: 50%;
   border: 3px solid rgba(110,200,255,.85);
@@ -193,7 +194,7 @@ body.fixed-stage { background: radial-gradient(1400px 800px at 50% 40%, #151c3d 
   box-shadow: 0 0 30px rgba(110,200,255,.5); pointer-events: none;
   animation: bubble 1.2s ease-in-out infinite alternate;
 }
-.bot.overclock svg { animation: oc .25s infinite alternate; }
+.bot.overclock .mech { animation: oc .25s infinite alternate; }
 .effect-tags { position: absolute; top: -6px; left: 0; right: 0; display: flex; gap: 4px; justify-content: center; pointer-events: none; }
 .effect-tag { font-size: 11px; font-weight: 700; background: rgba(0,0,0,.6); border-radius: 6px; padding: 1px 6px; border: 1px solid var(--line); }
 
@@ -213,7 +214,7 @@ body.fixed-stage { background: radial-gradient(1400px 800px at 50% 40%, #151c3d 
 /* crit juice */
 .float.crit { font-size: 38px; animation: critPop .9s ease-out forwards; }
 @keyframes critPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; margin-top: -80px; transform: translate(-50%, -50%) scale(1); } }
-.bot.crit-flash svg { filter: brightness(3) saturate(0) !important; transform: scale(1.06); transition: none; }
+.bot.crit-flash .mech { filter: brightness(3) saturate(0) !important; scale: 1.06; transition: none; }
 #game.shake .arena { animation: shake .22s; }
 
 /* ---------- held abilities ---------- */
@@ -232,8 +233,8 @@ body.fixed-stage { background: radial-gradient(1400px 800px at 50% 40%, #151c3d 
 .abil.op .abil-slot.filled { border-color: var(--op); box-shadow: 0 0 8px rgba(255, 79, 109, .4); }
 @media (hover: none) { .abil-slot kbd { display: none; } }
 .card.slots-full { opacity: .35; }
-.bot.emped svg { filter: grayscale(.85) brightness(.75); }
-.bot.zap svg { animation: shake .25s 2; }
+.bot.emped .mech { filter: grayscale(.85) brightness(.75); }
+.bot.zap .mech { animation: shake .25s 2; }
 
 .click-pip {
   position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
@@ -355,7 +356,7 @@ body.fixed-stage { background: radial-gradient(1400px 800px at 50% 40%, #151c3d 
 @keyframes press { 50% { transform: scale(.94); } }
 @keyframes shake { 0%,100% { translate: 0 0; } 25% { translate: -5px 2px; } 50% { translate: 4px -2px; } 75% { translate: -3px 1px; } }
 @keyframes gem { 50% { transform: scale(.9) rotate(-3deg); } }
-@keyframes die { 30% { filter: brightness(3); } 100% { transform: translateY(14%) rotate(-14deg); filter: grayscale(1) brightness(.5); opacity: .7; } }
+@keyframes die { 30% { filter: brightness(3); } 100% { translate: 0 14%; rotate: -14deg; filter: grayscale(1) brightness(.5); opacity: .7; } }
 @keyframes bubble { from { transform: scale(.97); } to { transform: scale(1.02); } }
 @keyframes oc { from { filter: drop-shadow(0 0 6px #b06bff) hue-rotate(0deg); } to { filter: drop-shadow(0 0 16px #b06bff) hue-rotate(25deg); } }
 @keyframes pip { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
@@ -410,4 +411,120 @@ body.fixed-stage { background: radial-gradient(1400px 800px at 50% 40%, #151c3d 
   .stats, .upg-icons { display: none; }
   .shop { padding: 4px 8px; }
   .card-desc { display: none; }
+}
+/* =====================================================================
+   LOOK: Tactical HUD (the only theme). Rules are scoped to <html data-theme="hud">.
+   Font: Anonymous Pro (OFL, bundled in fonts/).
+   ===================================================================== */
+@font-face { font-family: 'Anonymous Pro'; src: url('../fonts/AnonymousPro-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+
+.logo, .timer, .ov-title, .room-code, .tier-head, .action-label, .res, .hud-name, .menu-block h2, .btn, .crit-meter, .float { font-family: var(--font-display, inherit); }
+
+/* ---------------- Tactical HUD: holographic mech-combat interface ---------------- */
+[data-theme="hud"] {
+  --bg: #02070d; --bg2: #051019; --panel: #061520; --line: #12384a; --text: #d6f7ff; --muted: #6a93a6;
+  --me: #3cf2ff; --me-dark: #0a5664; --op: #ff3d5e; --op-dark: #6b1022; --gold: #ffb547; --heal: #5dffb0;
+  --font: 'Anonymous Pro', ui-monospace, monospace; --font-display: 'Anonymous Pro', ui-monospace, monospace;
+  --hudline: rgba(60, 242, 255, .28);
+  --grid: repeating-linear-gradient(90deg, rgba(60,242,255,.05) 0 1px, transparent 1px 24px),
+          repeating-linear-gradient(0deg, rgba(60,242,255,.05) 0 1px, transparent 1px 24px),
+          repeating-linear-gradient(90deg, rgba(60,242,255,.08) 0 1px, transparent 1px 120px),
+          repeating-linear-gradient(0deg, rgba(60,242,255,.08) 0 1px, transparent 1px 120px);
+  --stage-bg: radial-gradient(ellipse at 50% 45%, rgba(10, 60, 80, .35), transparent 65%), var(--grid), #02070d;
+  --body-bg: var(--stage-bg);
+  --page-bg: radial-gradient(1400px 800px at 50% 40%, #071a26 0%, #010409 75%);
+  --stage-ring: rgba(60, 242, 255, .16);
+  --arena-bg: radial-gradient(ellipse 60% 30% at 50% 100%, rgba(60, 242, 255, .08), transparent 70%);
+  --brackets: linear-gradient(rgba(60,242,255,.85),rgba(60,242,255,.85)) top left / 14px 2px no-repeat, linear-gradient(rgba(60,242,255,.85),rgba(60,242,255,.85)) top left / 2px 14px no-repeat, linear-gradient(rgba(60,242,255,.85),rgba(60,242,255,.85)) top right / 14px 2px no-repeat, linear-gradient(rgba(60,242,255,.85),rgba(60,242,255,.85)) top right / 2px 14px no-repeat, linear-gradient(rgba(60,242,255,.85),rgba(60,242,255,.85)) bottom left / 14px 2px no-repeat, linear-gradient(rgba(60,242,255,.85),rgba(60,242,255,.85)) bottom left / 2px 14px no-repeat, linear-gradient(rgba(60,242,255,.85),rgba(60,242,255,.85)) bottom right / 14px 2px no-repeat, linear-gradient(rgba(60,242,255,.85),rgba(60,242,255,.85)) bottom right / 2px 14px no-repeat;
+}
+[data-theme="hud"] body.fixed-stage #game { border: 1px solid rgba(60, 242, 255, .45); border-radius: 4px; }
+/* slow scan sweep */
+[data-theme="hud"] #game::after { content: ''; position: absolute; left: 0; right: 0; height: 120px; top: -120px; pointer-events: none; z-index: 25;
+  background: linear-gradient(to bottom, transparent, rgba(60, 242, 255, .06), transparent); animation: sweep 7s linear infinite; }
+@keyframes sweep { to { top: 100%; } }
+/* panels: dark glass + corner brackets */
+[data-theme="hud"] .menu-card, [data-theme="hud"] .overlay-card, [data-theme="hud"] .tier, [data-theme="hud"] .act {
+  background: var(--brackets), rgba(3, 14, 22, .86); border: 1px solid var(--hudline); border-radius: 2px; box-shadow: none; }
+[data-theme="hud"] .menu-card, [data-theme="hud"] .overlay-card { box-shadow: 0 0 40px rgba(60, 242, 255, .08); }
+[data-theme="hud"] .card { background: rgba(8, 28, 42, .7); border: 1px solid rgba(60, 242, 255, .18); border-radius: 2px; }
+[data-theme="hud"] .card:not(:disabled):hover { border-color: var(--me); box-shadow: 0 0 12px rgba(60, 242, 255, .3); }
+[data-theme="hud"] .tier.gold .card:not(:disabled) { box-shadow: 0 0 0 1px rgba(255, 181, 71, .35); }
+[data-theme="hud"] .hud { background: linear-gradient(180deg, rgba(3, 14, 22, .92), rgba(3, 14, 22, .55)); border-bottom: 1px solid var(--hudline); }
+[data-theme="hud"] .shop { background: rgba(2, 9, 15, .9); border-top: 1px solid var(--hudline); }
+[data-theme="hud"] .hpbar { border-radius: 0; border-color: rgba(60, 242, 255, .35); background: rgba(2, 10, 16, .9); }
+[data-theme="hud"] .me .hpfill { background: var(--me); box-shadow: 0 0 10px rgba(60, 242, 255, .6); }
+[data-theme="hud"] .op .hpfill { background: var(--op); box-shadow: 0 0 10px rgba(255, 61, 94, .6); }
+[data-theme="hud"] .hud-tag { border-radius: 0; }
+[data-theme="hud"] .timer { letter-spacing: 3px; color: #fff; text-shadow: 0 0 12px rgba(60, 242, 255, .7); }
+[data-theme="hud"] .timer.low { color: var(--op); text-shadow: 0 0 12px rgba(255, 61, 94, .8); }
+[data-theme="hud"] .mode-label, [data-theme="hud"] .action-label, [data-theme="hud"] .menu-block h2, [data-theme="hud"] .tier-head { letter-spacing: 3px; }
+[data-theme="hud"] .action-label::before { content: '[ '; opacity: .5; } [data-theme="hud"] .action-label::after { content: ' ]'; opacity: .5; }
+[data-theme="hud"] .logo { text-transform: uppercase; letter-spacing: 4px; text-shadow: 0 0 16px rgba(60, 242, 255, .45); }
+[data-theme="hud"] .logo span { color: var(--me); }
+[data-theme="hud"] .logo em { border-radius: 0; }
+[data-theme="hud"] .btn { border-radius: 2px; background: rgba(8, 28, 42, .8); border-color: var(--hudline); text-transform: uppercase; letter-spacing: 2px; }
+[data-theme="hud"] .btn.primary { background: var(--me); color: #02141b; box-shadow: 0 0 18px rgba(60, 242, 255, .45); }
+[data-theme="hud"] input, [data-theme="hud"] select { border-radius: 2px; background: rgba(2, 10, 16, .9); }
+[data-theme="hud"] .seg button { border-radius: 2px; }
+[data-theme="hud"] .res { color: var(--gold); text-shadow: 0 0 14px rgba(255, 181, 71, .55); }
+[data-theme="hud"] .node svg { filter: drop-shadow(0 0 14px rgba(255, 181, 71, .45)); }
+[data-theme="hud"] .abil-slot { border-radius: 50%; background: rgba(3, 14, 22, .9); }
+/* mechs as holograms: dark glass armor, glowing edges in the unit's color */
+[data-theme="hud"] .bot.me { color: var(--me); } [data-theme="hud"] .bot.op { color: var(--op); }
+[data-theme="hud"] .bot .mech .hull { fill: rgba(8, 30, 44, .92); stroke: currentColor; stroke-width: 1.8; }
+[data-theme="hud"] .bot .mech .hull-dark { fill: rgba(4, 16, 26, .95); stroke: currentColor; stroke-width: 1.4; stroke-opacity: .6; }
+[data-theme="hud"] .bot .mech .joint { fill: #02070d; stroke: currentColor; stroke-width: 1.5; }
+[data-theme="hud"] .bot .mech .pl { stroke: currentColor; opacity: .4; stroke-width: 1; }
+[data-theme="hud"] .bot .mech .glow, [data-theme="hud"] .bot .mech .eyes rect { fill: currentColor; }
+[data-theme="hud"] .bot .mech .fist rect { fill: rgba(8, 30, 44, .92); }
+[data-theme="hud"] .bot .mech > line { stroke: currentColor; stroke-width: 1.5; }
+[data-theme="hud"] .bot .mech .shadow { display: none; }
+[data-theme="hud"] .bot .mech .dmg { stroke: currentColor; }
+[data-theme="hud"] .bot .mech { filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 1px currentColor); }
+/* projected platform under each mech + targeting ring on the enemy */
+[data-theme="hud"] .bot::before { content: ''; position: absolute; left: 10%; right: 10%; bottom: 0; height: 10%; border-radius: 50%;
+  border: 1.5px solid currentColor; opacity: .5; box-shadow: 0 0 16px currentColor, inset 0 0 14px currentColor; pointer-events: none; }
+[data-theme="hud"] .bot.op::after { content: ''; position: absolute; inset: 4% 8% 8%; border-radius: 50%; border: 1px dashed currentColor; opacity: .25;
+  animation: spin 18s linear infinite; pointer-events: none; }
+[data-theme="hud"] .logo { font-size: clamp(24px, 6.5vw, 34px); letter-spacing: 3px; }
+
+/* ---------- PNG mech damage states: sparks (<60% HP), smoke (<30% HP) ---------- */
+.bot .smoke { position: absolute; left: 30%; top: 8%; width: 40%; height: 40%; pointer-events: none; display: none; z-index: 1; }
+.bot.dmg-1 .smoke, .bot.dmg-2 .smoke { display: block; }
+.bot .smoke i { position: absolute; bottom: 0; width: 48%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(170,178,200,.8), rgba(120,128,150,0) 70%); opacity: 0; }
+.bot.dmg-2 .smoke i { animation: smokeUp 1.6s ease-out infinite; }
+.bot.dmg-2 .smoke i:nth-child(2) { left: 30%; animation-delay: .5s; } .bot.dmg-2 .smoke i:nth-child(3) { left: 60%; animation-delay: 1s; }
+@keyframes smokeUp { 0% { transform: translateY(40%) scale(.6); opacity: .8; } 100% { transform: translateY(-120%) scale(1.6); opacity: 0; } }
+.bot.dmg-1 .smoke i { width: 6px; height: 6px; background: #ffd36a; box-shadow: 0 0 8px #ffb547; animation: spark 1.3s steps(1) infinite; }
+.bot.dmg-1 .smoke i:nth-child(1) { left: 20%; top: 70%; } .bot.dmg-1 .smoke i:nth-child(2) { left: 70%; top: 90%; animation-delay: .45s; } .bot.dmg-1 .smoke i:nth-child(3) { left: 45%; top: 110%; animation-delay: .9s; }
+@keyframes spark { 0%, 12% { opacity: 1; } 13%, 100% { opacity: 0; } }
+.bot.dmg-2 img.mech { filter: brightness(.85) saturate(.85); }
+/* HUD tint + glow on the PNG mechs */
+[data-theme="hud"] .bot.me img.mech { filter: hue-rotate(-18deg) brightness(1.08) drop-shadow(0 0 6px rgba(60, 242, 255, .55)); }
+[data-theme="hud"] .bot.op img.mech { filter: brightness(1.05) drop-shadow(0 0 6px rgba(255, 61, 94, .55)); }
+.bot.hit img.mech, .bot.crit-flash img.mech { filter: brightness(2.4) saturate(.3) !important; }
+.bot.emped img.mech { filter: grayscale(.85) brightness(.7) !important; }
+
+/* ---------- Tactical HUD battlefield: planet-surface backdrop behind the arena ---------- */
+[data-theme="hud"] .arena {
+  background:
+    linear-gradient(to bottom, rgba(2, 7, 13, .55) 0%, rgba(2, 7, 13, 0) 22%, rgba(2, 7, 13, 0) 70%, rgba(2, 7, 13, .65) 100%),
+    url('../assets/bg-planet.jpg') center bottom / 128% auto no-repeat,   /* zoomed + bottom-aligned: ground behind the mechs' feet */
+    #02070d;
+}
+/* faint holo grid over the scene keeps the HUD feel without hiding the art */
+[data-theme="hud"] .arena::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: repeating-linear-gradient(90deg, rgba(60,242,255,.045) 0 1px, transparent 1px 48px),
+              repeating-linear-gradient(0deg, rgba(60,242,255,.035) 0 1px, transparent 1px 48px); }
+[data-theme="hud"] .arena > * { position: relative; z-index: 1; }
+/* stats/labels sit on the bright ground: give them a dark backing to stay readable */
+[data-theme="hud"] .lane .stats, [data-theme="hud"] .lane .action-label, [data-theme="hud"] .lane.mid .res {
+  background: rgba(2, 9, 15, .72); padding: 1px 8px; border-radius: 2px; }
+[data-theme="hud"] .bot .mech { filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .55)); }
+[data-theme="hud"] .bot.me img.mech { filter: hue-rotate(-18deg) brightness(1.08) drop-shadow(0 0 6px rgba(60, 242, 255, .55)) drop-shadow(0 10px 8px rgba(0,0,0,.55)); }
+[data-theme="hud"] .bot.op img.mech { filter: brightness(1.05) drop-shadow(0 0 6px rgba(255, 61, 94, .55)) drop-shadow(0 10px 8px rgba(0,0,0,.55)); }
+@container game (max-width: 700px) {
+  [data-theme="hud"] .arena { background:
+    linear-gradient(to bottom, rgba(2, 7, 13, .5) 0%, rgba(2, 7, 13, 0) 25%, rgba(2, 7, 13, 0) 65%, rgba(2, 7, 13, .7) 100%),
+    url('../assets/bg-planet.jpg') center bottom / auto 225% no-repeat, #02070d; }   /* tall phone arena: zoom so the ground meets the mechs' feet */
 }

@@ -92,6 +92,14 @@ These numbers come from Normal vs Normal cost/benefit CPUs, 200+ matches each. W
 
 Run experiments without editing config.js: `node tools/balance-lab.js '{"modes":["standard"],"power":0.9}' 200` (pace/power multiply on top of the config).
 
+## Mech artwork
+
+The mechs are images in `assets/`: `mech-blue.png` (you) and `mech-red.png` (enemy, mirrored automatically). To swap the art, replace those files with transparent PNGs of a mech facing right, about 640px tall. The paths are in `MECH_ART` in `js/config.js`. If an image fails to load, the game falls back to a drawn mech in the theme's colors. Themes tint the art slightly (for example, extra glow in Tactical HUD). Damage shows as sparks below 60% HP and smoke below 30%.
+
+## Look
+
+The game has one look, **Tactical HUD**: a holographic mech-combat interface on a planet's surface. It uses dark glass panels with corner brackets, cyan (you), red (enemy) and amber (resources), a monospace readout font and a slow scan sweep. The battlefield image is `assets/bg-planet.jpg`; replace it to change the scenery. It is zoomed in and aligned to the bottom so the ground sits under the mechs (zoomed further on tall phone screens; see `.arena` under "Tactical HUD battlefield" in the stylesheet). Styles are in `css/style.css` under `data-theme="hud"`. The font, Anonymous Pro (OFL), is bundled in `fonts/`.
+
 ## Fixed-size game area on desktop (fairness)
 
 Clicking speed depends on how far the mouse travels between targets (Fitts's law). If the game stretched to fill the window, players on big monitors would have to move further between Repair, Mine, Attack and the shop. On mouse-driven devices the game area is therefore fixed at **1120×700** (`CONFIG.STAGE`). It's centered, and it never scales up.

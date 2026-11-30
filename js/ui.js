@@ -6,46 +6,59 @@
   const $ = id => document.getElementById(id);
 
   // ---------- art ----------
+  // Bipedal combat mech, facing right (the enemy's is mirrored). Classes let themes restyle it:
+  // .hull / .hull-dark = armor, .pl = panel lines, .glow = emissive parts.
   function robotSVG(main, dark, uid) {
     return `
-<svg viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg">
+<svg class="mech" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="body${uid}" x1="0" x2="0" y1="0" y2="1">
       <stop offset="0" stop-color="${main}"/><stop offset="1" stop-color="${dark}"/>
     </linearGradient>
     <radialGradient id="core${uid}"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${main}"/><stop offset="1" stop-color="${dark}" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="100" cy="203" rx="70" ry="7" fill="#000" opacity=".35"/>
-  <!-- treads -->
-  <rect x="38" y="168" width="124" height="32" rx="16" fill="#1b2030" stroke="#2c3550" stroke-width="3"/>
-  <g fill="#3a4466"><circle cx="58" cy="184" r="9"/><circle cx="84" cy="184" r="9"/><circle cx="116" cy="184" r="9"/><circle cx="142" cy="184" r="9"/></g>
-  <!-- back arm -->
-  <rect x="34" y="104" width="20" height="54" rx="9" fill="${dark}" stroke="#0b0f1e" stroke-width="3"/>
-  <!-- body -->
-  <rect x="48" y="94" width="104" height="80" rx="16" fill="url(#body${uid})" stroke="#0b0f1e" stroke-width="4"/>
-  <rect x="64" y="108" width="72" height="44" rx="8" fill="#0b0f1e" opacity=".55"/>
-  <circle class="core" cx="100" cy="130" r="17" fill="url(#core${uid})"/>
-  <g stroke="${main}" stroke-width="3" opacity=".7"><line x1="70" y1="160" x2="88" y2="160"/><line x1="112" y1="160" x2="130" y2="160"/></g>
-  <!-- front arm + fist -->
-  <rect x="146" y="104" width="20" height="44" rx="9" fill="${main}" stroke="#0b0f1e" stroke-width="3"/>
-  <rect x="142" y="142" width="30" height="24" rx="7" fill="#d9deef" stroke="#0b0f1e" stroke-width="3"/>
-  <!-- neck + head -->
-  <rect x="88" y="84" width="24" height="14" fill="#2c3550"/>
-  <rect x="56" y="30" width="88" height="60" rx="14" fill="url(#body${uid})" stroke="#0b0f1e" stroke-width="4"/>
-  <rect x="72" y="46" width="68" height="26" rx="9" fill="#0b0f1e"/>
-  <g class="eyes" fill="#fff"><rect x="96" y="53" width="12" height="12" rx="3"/><rect x="118" y="53" width="12" height="12" rx="3"/></g>
-  <rect x="52" y="50" width="8" height="20" rx="3" fill="${dark}" stroke="#0b0f1e" stroke-width="2"/>
+  <ellipse class="shadow" cx="104" cy="202" rx="62" ry="6" fill="#000" opacity=".35"/>
+  <g stroke="#0b0f1e" stroke-width="3" stroke-linejoin="round">
+    <!-- back leg -->
+    <polygon class="hull-dark" points="86,112 100,118 88,154 74,148" fill="${dark}"/>
+    <polygon class="hull-dark" points="74,148 88,154 96,186 84,190" fill="${dark}"/>
+    <polygon class="hull-dark" points="70,190 104,190 108,198 66,198" fill="${dark}"/>
+    <circle class="joint" cx="81" cy="151" r="6" fill="#2c3550"/>
+    <!-- shoulder missile pod (behind torso) -->
+    <rect class="hull-dark" x="56" y="46" width="32" height="24" rx="3" fill="${dark}"/>
+    <g class="glow" fill="${main}" stroke="none" opacity=".85"><circle cx="64" cy="54" r="3"/><circle cx="72" cy="54" r="3"/><circle cx="80" cy="54" r="3"/><circle cx="64" cy="62" r="3"/><circle cx="72" cy="62" r="3"/><circle cx="80" cy="62" r="3"/></g>
+    <!-- pelvis -->
+    <polygon class="hull-dark" points="82,104 128,104 124,124 86,124" fill="#2c3550"/>
+    <!-- front leg -->
+    <polygon class="hull" points="106,112 122,116 134,150 118,156" fill="url(#body${uid})"/>
+    <polygon class="hull" points="118,156 134,150 126,188 110,190" fill="url(#body${uid})"/>
+    <polygon class="hull" points="100,190 138,190 144,198 96,198" fill="url(#body${uid})"/>
+    <circle class="joint" cx="126" cy="153" r="7" fill="#2c3550"/>
+    <!-- torso -->
+    <polygon class="hull" points="62,64 128,56 150,72 146,104 124,112 80,112 60,96" fill="url(#body${uid})"/>
+    <g class="pl" fill="none" stroke="#0b0f1e" stroke-width="2" opacity=".55"><path d="M70 70 L116 64"/><path d="M68 98 L120 104"/><path d="M104 66 L106 106"/></g>
+    <polygon class="glow visor" points="118,64 146,72 143,86 116,82" fill="${main}" opacity=".9"/>
+    <circle class="core" cx="88" cy="86" r="10" fill="url(#core${uid})" stroke="none"/>
+    <!-- head -->
+    <polygon class="hull" points="90,38 122,35 132,46 126,56 90,56 84,47" fill="url(#body${uid})"/>
+    <g class="eyes"><rect class="glow" x="108" y="43" width="18" height="5" rx="2" fill="#fff" stroke="none"/></g>
+    <!-- arm cannon -->
+    <polygon class="hull" points="116,74 140,68 152,82 142,96 120,94" fill="url(#body${uid})"/>
+    <polygon class="hull-dark" points="136,90 176,86 178,100 136,106" fill="${dark}"/>
+    <g class="fist"><rect class="hull" x="174" y="84" width="12" height="18" rx="2" fill="#d9deef"/>
+      <circle class="glow" cx="188" cy="93" r="4" fill="${main}" stroke="none"/></g>
+  </g>
   <!-- antenna -->
-  <line x1="100" y1="30" x2="100" y2="12" stroke="#0b0f1e" stroke-width="4"/>
-  <circle class="antenna" cx="100" cy="10" r="7" fill="${main}" stroke="#0b0f1e" stroke-width="3"/>
+  <line x1="94" y1="38" x2="88" y2="20" stroke="#0b0f1e" stroke-width="3"/>
+  <circle class="antenna glow" cx="88" cy="18" r="4.5" fill="${main}" stroke="#0b0f1e" stroke-width="2"/>
   <!-- damage -->
   <g class="dmg dmg1" stroke="#0b0f1e" stroke-width="3" fill="none" stroke-linecap="round">
-    <path d="M60 104 l12 10 l-4 10 l10 8"/><path d="M128 36 l-8 12 l6 6"/>
+    <path d="M70 72 l10 8 l-4 8 l8 6"/><path d="M118 40 l-6 8 l5 5"/>
   </g>
   <g class="dmg dmg2" stroke="#0b0f1e" stroke-width="3" fill="none" stroke-linecap="round">
-    <path d="M140 120 l-14 6 l4 12 l-12 10"/><path d="M66 74 l10 -8 l8 6"/>
-    <circle cx="80" cy="18" r="9" fill="#5a607a" stroke="none" opacity=".7"><animate attributeName="cy" values="22;-10" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="1.4s" repeatCount="indefinite"/></circle>
-    <circle cx="70" cy="22" r="6" fill="#5a607a" stroke="none" opacity=".6"><animate attributeName="cy" values="26;-4" dur="1.1s" begin=".5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="1.1s" begin=".5s" repeatCount="indefinite"/></circle>
+    <path d="M136 80 l-10 6 l4 10 l-10 8"/><path d="M120 120 l8 10 l-4 8"/>
+    <circle cx="70" cy="40" r="9" fill="#5a607a" stroke="none" opacity=".7"><animate attributeName="cy" values="44;6" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="1.4s" repeatCount="indefinite"/></circle>
+    <circle cx="62" cy="44" r="6" fill="#5a607a" stroke="none" opacity=".6"><animate attributeName="cy" values="48;14" dur="1.1s" begin=".5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="1.1s" begin=".5s" repeatCount="indefinite"/></circle>
   </g>
 </svg>`;
   }
@@ -94,8 +107,9 @@
         meBot: $('meBot'), opBot: $('opBot'), node: $('node'),
         shop: $('shop'), fx: $('fxLayer'), overlay: $('overlay'),
       };
-      this.el.meBot.innerHTML = robotSVG('#33e6b0', '#127a5e', 'me') + '<div class="effect-tags"></div>';
-      this.el.opBot.innerHTML = robotSVG('#ff4f6d', '#8f1d33', 'op') + '<div class="effect-tags"></div>';
+      this.el.meBot.innerHTML = '<span class="mech"></span><div class="smoke"><i></i><i></i><i></i></div><div class="effect-tags"></div>';
+      this.el.opBot.innerHTML = '<span class="mech"></span><div class="smoke"><i></i><i></i><i></i></div><div class="effect-tags"></div>';
+      this.paintBots();
       this.el.node.innerHTML = crystalSVG();
       this.initActivity();
       this.initAbilities();
@@ -163,6 +177,24 @@
         set(this.act[k].me, mm, ma);
         set(this.act[k].op, om, oa);
       }
+    },
+
+    // Robot colors come from the active theme's CSS variables (--me, --op, …).
+    // Mech art: assets/mech-blue.png (you) and assets/mech-red.png (enemy, mirrored by CSS).
+    // If an image is missing, the drawn SVG mech (in the theme's colors) is used instead.
+    paintBots() {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
+      const put = (bot, src, svg) => {
+        const old = bot.querySelector('.mech');
+        if (old.tagName === 'IMG' && old.getAttribute('src') === src) return;
+        const img = document.createElement('img');
+        img.className = 'mech'; img.alt = ''; img.draggable = false; img.src = src;
+        img.onerror = () => { img.outerHTML = svg(); };
+        old.replaceWith(img);
+      };
+      put(this.el.meBot, CONFIG.MECH_ART.me, () => robotSVG(v('--me', '#33e6b0'), v('--me-dark', '#127a5e'), 'me'));
+      put(this.el.opBot, CONFIG.MECH_ART.op, () => robotSVG(v('--op', '#ff4f6d'), v('--op-dark', '#8f1d33'), 'op'));
     },
 
     resetRound() {
@@ -256,8 +288,11 @@
 
     botState(el, p) {
       const pct = p.hp / p.maxHp;
-      el.querySelector('.dmg1').style.display = pct < 0.6 ? '' : 'none';
-      el.querySelector('.dmg2').style.display = pct < 0.3 ? '' : 'none';
+      const d1 = el.querySelector('.dmg1'), d2 = el.querySelector('.dmg2');   // drawn-mech fallback
+      if (d1) d1.style.display = pct < 0.6 ? '' : 'none';
+      if (d2) d2.style.display = pct < 0.3 ? '' : 'none';
+      el.classList.toggle('dmg-1', pct < 0.6 && pct >= 0.3);           // sparks
+      el.classList.toggle('dmg-2', pct < 0.3);                         // smoke
       let bubble = el.querySelector('.shield-bubble');
       if (p.effects.shield > 0 && !bubble) { bubble = document.createElement('div'); bubble.className = 'shield-bubble'; el.appendChild(bubble); }
       if (p.effects.shield <= 0 && bubble) bubble.remove();
