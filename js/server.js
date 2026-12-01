@@ -430,6 +430,7 @@
         countdown: +this.countdown.toFixed(2),
         winner: this.winner, reason: this.reason,
         rematch: { ...this.rematch },
+        spectators: this.spectators || 0,
         history: this.phase === 'over' ? this.history : undefined,   // only sent with the results
         players: { p1: pub(this.players.p1), p2: pub(this.players.p2) },
         events: this.events,

@@ -8,7 +8,7 @@ A 2-minute competitive clicker built from the *ClickBots PvP* GDD. Click the ene
 
 **Match length**: Blitz (1:00), Standard (2:00, the default) or Marathon (5:00). Pick it on the menu. In online matches the host's choice applies.
 
-**Armor plates and crit zones:** each bot's HP is split into 10 armor plates, shown as dividers on the HP bars. When your damage breaks a plate, a yellow crit zone opens for you on the enemy bot. Your next click on it is a ×3 crit and uses it up; if you don't hit it within 2.5 seconds it closes. A broken plate only comes back once its whole chunk is repaired, so hovering around one divider can't farm crits. Hitting harder breaks plates faster and earns more crits. **Targeting Matrix** makes your zones 25% bigger and 1 second longer per stack. The server checks the click position, allowing about 0.3 seconds of lag.
+**Armor plates and crit zones:** each bot's HP is split into 5 armor plates (`CRIT_ZONE.plates`), shown as dividers on the HP bars. When your damage breaks a plate, a yellow crit zone opens for you on the enemy bot. Your next click on it is a ×3 crit and uses it up; if you don't hit it within 2.5 seconds it closes. A broken plate only comes back once its whole chunk is repaired, so hovering around one divider can't farm crits. Hitting harder breaks plates faster and earns more crits. **Targeting Matrix** makes your zones 25% bigger and 1 second longer per stack. The server checks the click position, allowing about 0.3 seconds of lag.
 
 **Held abilities:** Energy Shield, Overclock and EMP Blast (6 seconds with the enemy's auto-clickers offline) don't fire when bought. They go into your **2 ability slots** (`ABILITY_SLOTS`), and you fire them with the large buttons under your bot or keys **1–3**. With both slots full you can't buy another ability until you use one. You can see the enemy's held abilities beside their bot.
 
@@ -115,6 +115,20 @@ Clicking speed depends on how far the mouse travels between targets (Fitts's law
 - Layout inside the game uses container-relative units (`cqw`, `cqh`, `@container game`), so it depends on the game area, not the window.
 - To preview another size, add `?stage=1280x720` to the URL.
 - A fixed size can't control browser zoom, OS display scaling or mouse sensitivity.
+
+## Tutorial
+
+New players get a 7-slide **tutorial** (`js/tutorial.js`) the first time they open the game. It covers the goal, the three click targets, the shared shop, armor plates and crit zones, held abilities, reading your opponent, and match types. It's illustrated with the game's own art. Reopen it anytime with **📖 How to play** on the menu. Navigate with Next/Back, the dots, ← → keys or swiping; Esc or Skip closes it. It doesn't pop up for people arriving on an invite or watch link, or when the URL has `?notut`. To show it again on a device, clear `cb_tutorial_seen` from localStorage. Edit the `SLIDES` list to change the text.
+
+## Spectating
+
+- **Watching:** anyone can watch a live online match. Enter the room code on the menu and press **Spectate**, or open a **watch link** (`…/#watch=ABCDE`). The host's lobby has a **Copy watch link** button.
+- **Joining:** spectators can join before or during a match, up to 8 per room. They stay connected through rematches.
+- **The view:** spectators see the whole match live, with players labelled HOST and GUEST. **⇄ Swap sides** switches which player is on the left (their shop, crit zones and abilities). The results screen names the winner.
+- **No influence:** spectators can't affect the match. They send no inputs, and the host ignores anything they send.
+- **Players' view:** players see "👁 N watching" under the timer.
+- **Full rooms:** someone who presses **Join** on a room that already has two players is told to spectate instead.
+- **Technical:** spectators connect to the host like the guest does (flagged with PeerJS `metadata: { role: 'spectate' }`). The host sends them the same snapshots, so every spectator adds upload bandwidth on the host's connection.
 
 ## Online connection problems
 

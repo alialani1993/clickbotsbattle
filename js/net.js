@@ -22,6 +22,7 @@
   const PREFIX = 'clickbots-gdd-v1-';
   const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
   const RECOVERABLE = ['network', 'socket-error', 'socket-closed', 'server-error', 'disconnected'];
+  const MAX_SPECTATORS = 8;
   const TUNING = Object.assign({
     JOIN_RETRIES: 15,        // "room not found" retries, 2s apart (≈30s)
     ANSWER_RETRIES: 8,       // "host found but not answering" retries
@@ -154,6 +155,7 @@
       // { onOpen(code), onStatus(text), onGuest(), onMessage(msg), onGuestLeft(), onError(text) }
       this.h = handlers;
       this.conn = null; this.peer = null;
+      this.spectators = new Set();     // read-only viewers (receive snapshots, inputs ignored)
       this.code = null; this.everOpened = false;
       this.codeTries = 0; this.retry = 0; this.closed = false;
     }
@@ -239,6 +241,8 @@
     }
 
     accept(conn) {
+      const role = conn.metadata && conn.metadata.role;
+      if (role === 'spectate') return this.acceptSpectator(conn);
       if (this.conn && this.conn.open) {
         conn.on('open', () => { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); });
         return;
@@ -264,11 +268,39 @@
       conn.on('error', () => {});
     }
 
+    acceptSpectator(conn) {
+      if (this.spectators.size >= MAX_SPECTATORS) {
+        conn.on('open', () => { conn.send({ t: 'full', spectators: true }); setTimeout(() => conn.close(), 300); });
+        return;
+      }
+      conn.on('open', () => {
+        this.spectators.add(conn);
+        conn.send({ t: 'welcome', role: 'spectator' });
+        this.h.onSpectators && this.h.onSpectators(this.spectators.size, conn);
+      });
+      conn.on('data', msg => { if (msg && msg.t === 'ping') conn.send({ t: 'pong', ts: msg.ts }); });   // inputs ignored
+      conn.on('close', () => {
+        if (this.spectators.delete(conn)) this.h.onSpectators && this.h.onSpectators(this.spectators.size);
+      });
+      conn.on('error', () => {});
+    }
+
     send(obj) { if (this.conn && this.conn.open) this.conn.send(obj); }
+
+    // Player + every spectator (game state broadcasts).
+    broadcast(obj) {
+      this.send(obj);
+      for (const c of this.spectators) if (c.open) c.send(obj);
+    }
 
     close() {
       this.closed = true; clearTimeout(this.timer);
-      try { this.conn && this.conn.close(); this.peer && this.peer.destroy(); } catch (_) {}
+      try {
+        this.conn && this.conn.close();
+        for (const c of this.spectators) c.close();
+        this.peer && this.peer.destroy();
+      } catch (_) {}
+      this.spectators.clear();
       this.conn = null; this.peer = null;
     }
   }
@@ -284,7 +316,8 @@
 
     status(t) { this.h.onStatus && this.h.onStatus(t); }
 
-    join(code) {
+    join(code, role = 'play') {
+      this.role = role;
       if (!peerAvailable()) return this.h.onError('Online library failed to load (check your connection).');
       this.code = String(code || '').toUpperCase().trim();
       if (this.code.length !== 5) return this.h.onError('Room codes are 5 characters.');
@@ -317,7 +350,7 @@
     connect() {
       if (this.closed || this.connected) return;
       if (this.conn && !this.conn.open) { const old = this.conn; this.conn = null; try { old.close(); } catch (_) {} }
-      const conn = this.peer.connect(PREFIX + this.code, { reliable: true, serialization: 'json' });
+      const conn = this.peer.connect(PREFIX + this.code, { reliable: true, serialization: 'json', metadata: { role: this.role } });
       this.conn = conn;
       clearTimeout(this.connTimer);
       this.connTimer = setTimeout(() => this.stuck(conn, false), TUNING.ATTEMPT_MS);
@@ -338,7 +371,9 @@
         if (!msg || typeof msg !== 'object') return;
         if (msg.t === 's') this.h.onSnapshot(msg.s);
         else if (msg.t === 'pong') this.h.onPing(Math.round(performance.now() - msg.ts));
-        else if (msg.t === 'full') this.h.onError('That room is already full.');
+        else if (msg.t === 'welcome') this.h.onWelcome && this.h.onWelcome(msg.role);
+        else if (msg.t === 'full') this.h.onError(msg.spectators ? 'That room has the maximum number of spectators.'
+          : 'That room already has two players. Press Spectate to watch instead.');
       });
       conn.on('close', () => {
         if (conn !== this.conn || this.closed) return;

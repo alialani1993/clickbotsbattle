@@ -26,6 +26,7 @@
     } catch (_) { /* not supported / denied: fine */ }
   }
   const inviteUrl = () => location.origin + location.pathname + '#join=' + $('roomCode').textContent;
+  const watchUrl = () => location.origin + location.pathname + '#watch=' + $('roomCode').textContent;
   let server = null, cpu = null, host = null, guest = null, loop = null;
 
   const getMode = () => store.get('cb_mode', CONFIG.DEFAULT_MODE);
@@ -84,6 +85,7 @@
     stopLoop();
     host && host.close(); guest && guest.close();
     server = cpu = host = guest = null; mode = null; route = '';
+    UI.setSpectator(false); UI.myId = 'p1';
     keepAwake(false);
     $('ping').textContent = '';
   }
@@ -136,13 +138,19 @@
         setStatus('lobbyStatus', 'Opponent connected!');
         show('game');
         server.start();
-        startLoop(snap => { UI.render(snap); host.send({ t: 's', s: snap }); });
+        startLoop(snap => { UI.render(snap); host.broadcast({ t: 's', s: snap }); });
       },
       onMessage(m) { server && server.rpc('p2', m); },
+      onSpectators(n, conn) {
+        server.spectators = n;
+        if (conn && conn.open) conn.send({ t: 's', s: server.snapshot() });   // new viewer sees the board right away
+        if (!loop) setStatus('lobbyStatus', `Waiting for a player to join… (${n} spectator${n === 1 ? '' : 's'} watching)`);
+      },
       onGuestLeft() {
         stopLoop();
         server.phase = 'waiting';
         server.setName('p2', 'Guest');
+        host.broadcast({ t: 's', s: server.snapshot() });   // spectators see "waiting for players"
         setStatus('lobbyStatus', 'Opponent left. Waiting for a new player…');
         show('lobby');
       },
@@ -153,16 +161,17 @@
   }
 
   // ---------- guest ----------
-  function joinMatch(code) {
+  function joinMatch(code, spectate = false) {
     teardown();
-    mode = 'guest';
-    setStatus('netStatus', 'Connecting…');
-    UI.myId = 'p2';
+    mode = spectate ? 'spectate' : 'guest';
+    setStatus('netStatus', spectate ? 'Connecting to watch…' : 'Connecting…');
+    UI.myId = spectate ? 'p1' : 'p2';
+    UI.setSpectator(spectate);
     guest = new Net.GuestSession({
       onStatus(text) { setStatus('netStatus', text); },
       onConnected() {
-        setStatus('netStatus', 'Connected! Waiting for host…');
-        guest.send({ a: 'name', name: myName() });
+        setStatus('netStatus', spectate ? 'Connected! Waiting for the match…' : 'Connected! Waiting for host…');
+        if (!spectate) guest.send({ a: 'name', name: myName() });
       },
       onSnapshot(s) {
         lastSnapAt = performance.now();
@@ -174,8 +183,8 @@
       onClosed(text) { toMenu(text, true); },
       onError(text) { toMenu(text, true); },
     });
-    UI.onAction = m => guest && guest.send(m);
-    guest.join(code);
+    UI.onAction = spectate ? null : (m => guest && guest.send(m));   // spectators send nothing
+    guest.join(code, spectate ? 'spectate' : 'play');
     keepAwake(true);
   }
 
@@ -235,6 +244,8 @@
     $('nameInput').addEventListener('change', () => store.set('cb_name', myName()));
     $('difficulty').value = store.get('cb_diff', 'normal');
     setMode(getMode());
+    $('btnTutorial').onclick = () => Tutorial.open();
+    Tutorial.maybeAutoOpen();
     $('hpSelect').addEventListener('change', e => {
       const v = e.target.value;
       $('hpCustom').hidden = v !== 'custom';
@@ -251,6 +262,11 @@
     $('btnCpu').onclick = () => { SFX.unlock(); store.set('cb_name', myName()); playCpu(); };
     $('btnHost').onclick = () => { SFX.unlock(); store.set('cb_name', myName()); hostMatch(); };
     $('btnJoin').onclick = () => { SFX.unlock(); store.set('cb_name', myName()); joinMatch($('joinCode').value); };
+    $('btnWatch').onclick = () => { SFX.unlock(); joinMatch($('joinCode').value, true); };
+    $('btnCopyWatch').onclick = async () => {
+      try { await navigator.clipboard.writeText(watchUrl()); setStatus('lobbyStatus', 'Watch link copied! Anyone with it can spectate.'); }
+      catch (_) { setStatus('lobbyStatus', 'Watch link: ' + watchUrl()); }
+    };
     $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnJoin').click(); });
     $('joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
 
@@ -283,7 +299,7 @@
 
     // Guest: warn when the host stops sending state (host switched apps, bad connection).
     setInterval(() => {
-      if (mode !== 'guest' || !$('game').classList.contains('active')) return;
+      if ((mode !== 'guest' && mode !== 'spectate') || !$('game').classList.contains('active')) return;
       const quiet = performance.now() - lastSnapAt;
       if (quiet > 15000) toMenu('The host stopped responding (they may have closed the game).', true);
       else if (quiet > 2500) $('ping').textContent = '⚠ waiting for host…';
@@ -296,6 +312,12 @@
     $('btnMute').onclick = () => { $('btnMute').textContent = SFX.toggle() ? '🔇' : '🔊'; };
 
     // invite links: index.html#join=ABCDE
+    const w = location.hash.match(/watch=([A-Za-z0-9]{5})/);
+    if (w) {
+      $('joinCode').value = w[1].toUpperCase();
+      setStatus('netStatus', 'Watch link found. Press Spectate to watch the match.');
+      $('btnWatch').classList.add('primary');
+    }
     const m = location.hash.match(/join=([A-Za-z0-9]{5})/);
     if (m) {
       $('joinCode').value = m[1].toUpperCase();

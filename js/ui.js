@@ -112,6 +112,15 @@
       this.paintBots();
       this.el.node.innerHTML = crystalSVG();
       this.initActivity();
+      document.getElementById('specBadge').addEventListener('click', e => {
+        if (!e.target.closest('.swap')) return;
+        this.myId = this.myId === 'p1' ? 'p2' : 'p1';
+        this._keys = {}; this._phase = null;            // force a full redraw from the new side
+        document.querySelectorAll('.abil, #ovStats, .stats').forEach(el => { el._k = null; });
+        if (this.abilMe) { this.abilMe._k = null; this.abilOp._k = null; }
+        this.el.meBot.classList.remove('dead'); this.el.opBot.classList.remove('dead');
+        if (this._last) this.render(Object.assign({}, this._last, { events: [] }));
+      });
       this.initAbilities();
       this.zoneEl = document.createElement('div');
       this.zoneEl.className = 'crit-zone';
@@ -154,7 +163,7 @@
           <div class="act-lbl"><span class="act-ico">${ico}</span><span class="act-txt">${lbl}</span></div>
           ${side('op')}
         </div>`).join('') +
-        `<div class="act-legend"><span><i class="sw me"></i>You</span><span><i class="sw op"></i>Enemy</span><span><i class="sw auto"></i>Auto</span><span class="act-win">per sec · last ${CONFIG.ACTIVITY_WINDOW}s</span></div>`;
+        `<div class="act-legend"><span><i class="sw me"></i><b class="lg-me">You</b></span><span><i class="sw op"></i><b class="lg-op">Enemy</b></span><span><i class="sw auto"></i>Auto</span><span class="act-win">per sec · last ${CONFIG.ACTIVITY_WINDOW}s</span></div>`;
       document.querySelector('.lane.mid').appendChild(el);   // paired columns under the crystal
       this.act = {};
       el.querySelectorAll('.act-row').forEach(r => {
@@ -206,6 +215,7 @@
     },
 
     render(s) {
+      this._last = s;
       const myId = this.myId, opId = myId === 'p1' ? 'p2' : 'p1';
       const me = s.players[myId], op = s.players[opId];
 
@@ -214,6 +224,7 @@
 
       // HUD
       $('meName').textContent = me.name; $('opName').textContent = op.name;
+      this.spectatorHud(s, me, op);
       this.hp('me', me); this.hp('op', op);
       const t = $('timer');
       t.textContent = fmtTime(s.phase === 'waiting' || s.phase === 'countdown' ? s.matchSeconds : s.timeLeft);
@@ -246,6 +257,25 @@
       if (el._k === k) return; el._k = k;
       el.innerHTML = `⚡<b>${k}</b><span class="cps-unit"> CPS</span>`;
       el.classList.toggle('hot', v >= 8);
+    },
+
+    // Spectating: neutral labels, "Swap sides" toggle, viewer count for everyone.
+    spectatorHud(s, me, op) {
+      const n = s.spectators || 0, badge = $('specBadge');
+      const txt = this.spectator ? `👁 SPECTATING${n > 1 ? ' · ' + n + ' watching' : ''}` : (n ? `👁 ${n} watching` : '');
+      if (badge._t !== txt) { badge._t = txt; badge.innerHTML = this.spectator ? `${txt} <button class="swap" type="button">⇄ Swap sides</button>` : txt; }
+      badge.hidden = !txt;
+      $('meTag').textContent = this.spectator ? (this.myId === 'p1' ? 'HOST' : 'GUEST') : 'YOU';
+      $('opTag').textContent = this.spectator ? (this.myId === 'p1' ? 'GUEST' : 'HOST') : 'ENEMY';
+      this._opName = op.name;
+      const lm = document.querySelector('.lg-me'), lo = document.querySelector('.lg-op');
+      if (lm) { lm.textContent = this.spectator ? me.name : 'You'; lo.textContent = this.spectator ? op.name : 'Enemy'; }
+    },
+
+    setSpectator(on) {
+      this.spectator = !!on;
+      document.body.classList.toggle('spectating', this.spectator);
+      $('specBadge')._t = null;
     },
 
     hp(side, p) {
@@ -368,7 +398,7 @@
         if (ev.pid === myId) { SFX.buy(); card && restart(card, 'fresh', 700); }
         else if (card) {           // the opponent won the race: show what they took
           restart(card, 'taken', 900);
-          if (!this._missed.has(ev.tier + ev.idx)) this.float(card, `Enemy took ${u.icon} ${u.name}`, 'taken');
+          if (!this._missed.has(ev.tier + ev.idx)) this.float(card, `${this.spectator ? this._opName : 'Enemy'} took ${u.icon} ${u.name}`, 'taken');
         }
       } else if (ev.k === 'ability') {
         const u = UPGRADE_BY_ID[ev.id];
@@ -427,7 +457,7 @@
           <text x="${ix.toFixed(1)}" y="${iconY}" font-size="13" text-anchor="middle"><title>${mineBuy ? 'You' : 'Enemy'}: ${u.name} at ${fmtT(t)}</title>${u.icon}</text>`;
       }).join('');
 
-      el.innerHTML = `<div class="g-head"><span>HP lead over time</span><span class="g-key"><i class="me"></i>You ahead <i class="op"></i>Enemy ahead</span></div>
+      el.innerHTML = `<div class="g-head"><span>HP lead over time</span><span class="g-key"><i class="me"></i>${this.spectator ? s.players[myId].name : 'You'} ahead <i class="op"></i>${this.spectator ? s.players[myId === 'p1' ? 'p2' : 'p1'].name : 'Enemy'} ahead</span></div>
         <svg viewBox="0 0 ${W} ${H}" class="g-svg" role="img" aria-label="HP difference over time">
           <defs>
             <clipPath id="${id}a"><rect x="0" y="0" width="${W}" height="${midY}"/></clipPath>
@@ -575,9 +605,10 @@
         if (changed) {
           title.className = 'ov-title ' + (draw ? '' : won ? 'win' : 'lose');
           title.textContent = draw ? 'DRAW' : won ? 'VICTORY' : 'DEFEAT';
+          if (this.spectator && !draw) title.textContent = s.players[s.winner].name.toUpperCase() + ' WINS';
           const loser = s.winner ? (s.winner === 'p1' ? 'p2' : 'p1') : null;
           if (loser && s.players[loser].hp <= 0) (loser === myId ? this.el.meBot : this.el.opBot).classList.add('dead');
-          draw ? SFX.tick() : won ? SFX.win() : SFX.lose();
+          this.spectator ? SFX.tick() : draw ? SFX.tick() : won ? SFX.win() : SFX.lose();
           const me = s.players[myId], op = s.players[myId === 'p1' ? 'p2' : 'p1'];
           const pct = st => `${st.critHits} / ${st.zones || 0}`;
           const row = (label, a, b) => `<div class="l">${a}</div><div class="m">${label}</div><div class="r">${b}</div>`;
@@ -597,6 +628,12 @@
         const opId = myId === 'p1' ? 'p2' : 'p1';
         const btn = $('btnRematch');
         btn.style.display = '';
+        if (this.spectator) {                // viewers can't vote; the next round streams in automatically
+          btn.style.display = 'none';
+          const votes = (s.rematch.p1 ? 1 : 0) + (s.rematch.p2 ? 1 : 0);
+          sub.textContent = s.reason + (votes ? ` · Rematch votes: ${votes}/2` : ' · Waiting for the players…');
+          return;
+        }
         btn.disabled = !!s.rematch[myId];
         btn.textContent = s.rematch[myId] ? 'Waiting for opponent…' : 'Rematch';
         sub.textContent = s.reason + (s.rematch[opId] && !s.rematch[myId] ? ' · Opponent wants a rematch!' : '');
@@ -605,12 +642,13 @@
       // waiting (opponent left)
       ov.className = 'overlay';
       title.className = 'ov-title'; title.textContent = 'Waiting…';
-      sub.textContent = 'Waiting for an opponent to connect.';
+      sub.textContent = this.spectator ? 'Waiting for the players…' : 'Waiting for an opponent to connect.';
       $('ovStats').innerHTML = '';
       $('ovButtons').style.display = '';
       $('btnRematch').style.display = 'none';
     },
   };
 
+  UI.crystalSVG = crystalSVG;   // reused by the tutorial
   root.UI = UI;
 })(window);
