@@ -668,3 +668,15 @@ body.spectating .crit-zone { opacity: .6; }
   .cl-table td:nth-child(3) { grid-column: 1 / -1; padding-top: 0; }
   .cl-build { display: flex; gap: 8px; align-items: center; } .cl-now { margin-top: 0; }
 }
+
+/* changelog button: clearly clickable */
+.build { opacity: 1; justify-content: center; margin-top: 14px; }
+.cl-btn { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: 700 12px var(--font); letter-spacing: 1px; text-transform: uppercase;
+  color: var(--me); background: rgba(8, 28, 42, .85); border: 1px solid rgba(60, 242, 255, .55); border-radius: 2px; padding: 7px 12px;
+  box-shadow: 0 0 10px rgba(60, 242, 255, .15); transition: box-shadow .15s, background .15s, transform .06s; }
+.cl-btn:hover { background: rgba(60, 242, 255, .12); box-shadow: 0 0 16px rgba(60, 242, 255, .45); }
+.cl-btn:active { transform: translateY(1px); }
+.cl-btn-ico { font-size: 14px; }
+.cl-btn-build { color: var(--muted); font-weight: 500; letter-spacing: 0; text-transform: none; border-left: 1px solid rgba(60, 242, 255, .3); padding-left: 8px; }
+.cl-btn-arrow { font-size: 16px; line-height: 1; transition: transform .15s; }
+.cl-btn:hover .cl-btn-arrow { transform: translateX(3px); }

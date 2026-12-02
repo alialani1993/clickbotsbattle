@@ -4,7 +4,7 @@
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
     { build: 43, date: '2026-12-02', changes: [
-      ['new', 'Changelog: this version history, opened from the build number on the menu'],
+      ['new', 'Changelog: this version history, opened from the Changelog button at the bottom of the menu'],
     ] },
     { build: 42, date: '2026-12-01', changes: [
       ['balance', 'Scrap Plating now gives +8% of starting max HP (was a flat +150 scaled by mode), so it stays useful at any HP setting'],
