@@ -23,7 +23,7 @@
   function newPlayer(id, name, startHp = CONFIG.START_HP) {
     return {
       id, name,
-      hp: startHp, maxHp: startHp,
+      hp: startHp, maxHp: startHp, baseHp: startHp,   // baseHp: starting max HP (for % upgrades)
       res: CONFIG.START_RESOURCES,
       // per-click stats
       atk: CONFIG.BASE_ATTACK, rep: CONFIG.BASE_REPAIR, gat: CONFIG.BASE_GATHER,
@@ -143,7 +143,10 @@
         p.abilities.push(u.id);        // held until the player fires it
       } else {
         for (const [k, v] of Object.entries(scaledMod(u, this.mode))) {   // per-mode power
-          if (k === 'maxHp') { p.maxHp += v; p.hp = Math.min(p.maxHp, p.hp + v); this.restorePlates(p); }
+          if (k === 'maxHp' || k === 'maxHpPct') {           // maxHpPct: % of starting max HP (no compounding)
+            const add = k === 'maxHpPct' ? p.baseHp * v / 100 : v;
+            p.maxHp += add; p.hp = Math.min(p.maxHp, p.hp + add); this.restorePlates(p);
+          }
           else if (k === 'gift') p.gifts.push({ t: CONFIG.GIFT_EVERY, tier: u.giftTier });   // clock starts at purchase
           else p[k] += v;
         }

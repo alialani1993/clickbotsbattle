@@ -176,6 +176,7 @@
         else if (k === 'gat') rate += v * r.gatCps * hpPerRes * 0.5;      // income → future upgrades
         else if (k === 'autoGat') rate += v * hpPerRes * 0.5;
         else if (k === 'maxHp') once += v * (r.incoming > 0 ? 1 : 0.5);
+        else if (k === 'maxHpPct') once += me.maxHp * v / 100 * (r.incoming > 0 ? 1 : 0.5);
         else if (k === 'shopCd') {          // only worth it when income outpaces the cooldown
           const cd = me.shopCdMax || CONFIG.SHOP_COOLDOWN, cheapest = Math.min(...Object.values(me.costs));
           const buysPerSecNeeded = r.income / Math.max(1, cheapest);

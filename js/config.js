@@ -111,7 +111,7 @@
     { id: 'minilaser', tier: 'bronze', icon: '⚠️', name: 'Mini Laser',      desc: 'Auto: 12 damage / sec',  kind: 'stat', mod: { autoAtk: 12 } },
     { id: 'autorepair', tier: 'bronze', icon: '🔧', name: 'Auto Repair',      desc: 'Auto: 12 repair / sec',  kind: 'stat', mod: { autoRep: 12 } },
     { id: 'checkout',  tier: 'bronze', icon: '🛒', name: 'Quick Checkout',  desc: 'Shop cooldown −0.5s',      kind: 'stat', mod: { shopCd: 0.5 } },
-    { id: 'plating',   tier: 'bronze', icon: '🛡️', name: 'Scrap Plating',   desc: '+150 max HP (and heals it)', kind: 'stat', mod: { maxHp: 150 } },
+    { id: 'plating',   tier: 'bronze', icon: '🛡️', name: 'Scrap Plating',   desc: '+8% max HP (and heals it)', kind: 'stat', mod: { maxHpPct: 8 } },
 
     // ---------- SILVER ----------
     { id: 'piston',    tier: 'silver', icon: '🥊', name: 'Piston Punch',    desc: '+10 attack per click',      kind: 'stat', mod: { atk: 10 } },
@@ -140,7 +140,7 @@
   // ---- per-mode power scaling (shared by server + UI so cards always match the game) ----
   const modePower = mode => (CONFIG.MATCH_MODES[mode] && CONFIG.MATCH_MODES[mode].powerMult) || 1;
   const modePrice = mode => (CONFIG.MATCH_MODES[mode] && CONFIG.MATCH_MODES[mode].priceMult) || 1;
-  const UNSCALED = ['crit', 'zone', 'shopCd', 'gift'];   // flat effects; abilities keep their durations
+  const UNSCALED = ['crit', 'zone', 'shopCd', 'gift', 'maxHpPct'];   // flat effects; abilities keep their durations
   function scaledMod(u, mode) {
     const k = modePower(mode), out = {};
     for (const [key, v] of Object.entries(u.mod || {})) out[key] = UNSCALED.includes(key) ? v : v * k;
