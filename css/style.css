@@ -641,3 +641,30 @@ body.spectating .crit-zone { opacity: .6; }
 .shop.cooling::after { content: ''; position: absolute; left: 0; top: 0; height: 3px; width: calc(var(--cd) * 100%); background: var(--gold);
   box-shadow: 0 0 10px rgba(255, 181, 71, .7); pointer-events: none; z-index: 3; }
 .shop.cooling .card:disabled { opacity: .3; }
+
+/* ---------- changelog ---------- */
+.build { display: flex; justify-content: flex-end; align-items: center; gap: 6px; opacity: .85; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--me); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.linkbtn:hover { text-shadow: 0 0 8px rgba(60, 242, 255, .6); }
+.cl-card { width: min(760px, 100%); text-align: left; }
+.cl-card .tut-title { text-align: center; margin-top: 2px; }
+.cl-wrap { max-height: min(62vh, 560px); overflow-y: auto; border: 1px solid rgba(60, 242, 255, .18); }
+.cl-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cl-table th { position: sticky; top: 0; z-index: 1; background: #04131d; text-align: left; font-size: 10px; letter-spacing: 2px; color: var(--muted); padding: 7px 10px; border-bottom: 1px solid var(--hudline, var(--line)); }
+.cl-table td { vertical-align: top; padding: 8px 10px; border-bottom: 1px solid rgba(60, 242, 255, .08); }
+.cl-table tr.current td { background: rgba(60, 242, 255, .06); }
+.cl-build { font-weight: 700; color: var(--me); white-space: nowrap; font-size: 14px; }
+.cl-now { display: block; margin-top: 3px; font-size: 9px; letter-spacing: 1px; color: #02141b; background: var(--me); padding: 0 4px; width: max-content; }
+.cl-date { color: var(--muted); white-space: nowrap; }
+.cl-table ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.cl-table li { line-height: 1.4; }
+.cl-tag { display: inline-block; min-width: 56px; text-align: center; font-size: 9px; font-weight: 700; letter-spacing: 1px; padding: 0 4px; margin-right: 7px; vertical-align: 1px; color: #02141b; }
+.cl-tag.new { background: var(--me); } .cl-tag.balance { background: var(--gold); } .cl-tag.fix { background: #9aa6c8; }
+.cl-tag.visual { background: #b06bff; } .cl-tag.online { background: var(--heal); }
+@media (max-width: 560px) {
+  .cl-table thead { display: none; }
+  .cl-table tr { display: grid; grid-template-columns: auto 1fr; border-bottom: 1px solid rgba(60, 242, 255, .12); }
+  .cl-table td { border: 0; padding: 6px 8px; }
+  .cl-table td:nth-child(3) { grid-column: 1 / -1; padding-top: 0; }
+  .cl-build { display: flex; gap: 8px; align-items: center; } .cl-now { margin-top: 0; }
+}

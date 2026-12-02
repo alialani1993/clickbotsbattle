@@ -126,6 +126,10 @@ New players get a 7-slide **tutorial** (`js/tutorial.js`) the first time they op
 - **Cooldown upgrades:** each subtracts a fixed amount, down to a floor of `SHOP_COOLDOWN_MIN` (0.5s). **Quick Checkout** (Bronze) takes off 0.5s, worth about 20% more purchases during a resource dump. **Express Logistics** (Silver) takes off 1s, about 50% more. Both give roughly the same value per resource spent.
 - **Supply Crate** (Silver) gives a free random **Bronze** upgrade every `GIFT_EVERY` (10s). **Supply Drop** (Gold) gives a free random **Silver** upgrade on the same timer. The clock starts at purchase, and each stack runs its own timer; the next drop counts down next to your mech. Drops never contain another drop upgrade, so they can't multiply themselves. Payback at card prices: the Crate (cost 50) earns back its price in about 25s, the Drop (cost 100) in about 20s.
 
+## Changelog
+
+The **📋 Changelog** button next to the build number on the menu opens the version history (`js/changelog.js`). When you publish a new build, bump the build number in `index.html` and add an entry at the top of `CHANGELOG`, with the build, date and changes. Each change is tagged NEW, BALANCE, FIX, VISUAL or ONLINE.
+
 ## Upgrades reference
 
 **🛠 Upgrades** on the menu lists every upgrade by tier with its effect and price. Tabs switch between Blitz, Standard and Marathon, since values and prices scale per mode. Everything is read from `config.js` (`js/upgrades-list.js`), so the list stays in sync when you change numbers or add upgrades.

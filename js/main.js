@@ -247,6 +247,7 @@
     $('btnTutorial').onclick = () => Tutorial.open();
     Tutorial.maybeAutoOpen();
     $('btnUpgrades').onclick = () => UpgradeList.open();
+    $('btnChangelog').onclick = () => Changelog.open();
     $('hpSelect').addEventListener('change', e => {
       const v = e.target.value;
       $('hpCustom').hidden = v !== 'custom';
