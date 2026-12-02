@@ -49,7 +49,7 @@
     START_RESOURCES: 0,
 
     BASE_ATTACK: 5,           // damage per attack click
-    BASE_REPAIR: 4,           // HP per repair click
+    BASE_REPAIR: 7,           // HP per repair click
     BASE_GATHER: 1,           // resources per gather click
 
     CRIT_MULT: 3,             // crit-zone hits do ×3 damage
