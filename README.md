@@ -122,7 +122,7 @@ New players get a 7-slide **tutorial** (`js/tutorial.js`) the first time they op
 
 ## Shop cooldown and supply drops
 
-- **Shop cooldown:** after any purchase, the whole shop locks for `SHOP_COOLDOWN` (3s) for that player. A gold bar and countdown appear over the shop. At normal income a player buys every 8–15s, so this only bites when someone tries to dump a big pile of resources at once.
+- **Shop cooldown:** after any purchase, the whole shop locks for `SHOP_COOLDOWN` (5s) for that player. A gold bar and countdown appear over the shop. At normal income a player buys every 8–15s, so this only bites when someone tries to dump a big pile of resources at once.
 - **Cooldown upgrades:** each subtracts a fixed amount, down to a floor of `SHOP_COOLDOWN_MIN` (0.5s). **Quick Checkout** (Bronze) takes off 0.5s, worth about 20% more purchases during a resource dump. **Express Logistics** (Silver) takes off 1s, about 50% more. Both give roughly the same value per resource spent.
 - **Supply Crate** (Silver) gives a free random **Bronze** upgrade every `GIFT_EVERY` (10s). **Supply Drop** (Gold) gives a free random **Silver** upgrade on the same timer. The clock starts at purchase, and each stack runs its own timer; the next drop counts down next to your mech. Drops never contain another drop upgrade, so they can't multiply themselves. Payback at card prices: the Crate (cost 50) earns back its price in about 25s, the Drop (cost 100) in about 20s.
 

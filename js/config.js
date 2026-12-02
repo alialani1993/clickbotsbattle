@@ -92,7 +92,7 @@
       gold:   { label: 'Gold',   baseCost: 100, growth: 1 },
     },
     // Store-wide cooldown after each purchase (anti-spam). Cooldown upgrades subtract fixed seconds.
-    SHOP_COOLDOWN: 3,         // seconds after any purchase before you can buy again
+    SHOP_COOLDOWN: 5,         // seconds after any purchase before you can buy again
     SHOP_COOLDOWN_MIN: 0.5,   // floor, however many cooldown upgrades you stack
     GIFT_EVERY: 10,           // Supply Crate / Supply Drop: seconds between free upgrades (per stack)
 
