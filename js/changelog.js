@@ -3,6 +3,11 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 45, date: '2026-12-02', changes: [
+      ['new', 'Targeting Matrix reworked: adds a permanent armor plate to the enemy and opens a crit zone right away'],
+      ['balance', 'Removed Overdrive Core'],
+      ['visual', 'Host match and Join buttons are now blue like Play vs CPU'],
+    ] },
     { build: 44, date: '2026-12-02', changes: [
       ['visual', 'New main menu: pick vs CPU or Online from two big tiles, each opening its own screen'],
       ['fix', 'Removed the Test connection button'],

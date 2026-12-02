@@ -29,7 +29,7 @@
       art: () => `<div class="tv tv-shop">
           <div class="tv-tier bronze"><i>BRONZE ◆40</i><span>👊 +1 attack</span><span>⛏️ +1 mining</span></div>
           <div class="tv-tier silver"><i>SILVER ◆100</i><span class="taken">🔫 Auto-Turret</span><span>🛸 Repair Drone</span></div>
-          <div class="tv-tier gold"><i>GOLD ◆200</i><span>⚡ Overdrive</span><span>🛰️ Laser</span></div>
+          <div class="tv-tier gold"><i>GOLD ◆200</i><span>🎯 Matrix</span><span>🛰️ Laser</span></div>
           <div class="tv-note">Enemy took 🔫 Auto-Turret!</div></div>`,
       body: `Spend resources in the shop. <b>Both players share the same cards</b>: when anyone buys one, a new card replaces it
              for both. Grab the good ones first! Each tier has a fixed price, and the shop cools down for a few seconds after each purchase. Auto-clickers keep working while you click.`,

@@ -27,7 +27,7 @@
       res: CONFIG.START_RESOURCES,
       // per-click stats
       atk: CONFIG.BASE_ATTACK, rep: CONFIG.BASE_REPAIR, gat: CONFIG.BASE_GATHER,
-      atkMult: 1, crit: 0, zone: 0,     // zone = Targeting Matrix stacks (bigger, slower crit zone)
+      atkMult: 1, crit: 0, plate: 0,    // plate = Targeting Matrix stacks bought
       // auto-clickers (per second)
       autoAtk: 0, autoRep: 0, autoGat: 0,
       // temporary effects: seconds remaining
@@ -147,6 +147,11 @@
             const add = k === 'maxHpPct' ? p.baseHp * v / 100 : v;
             p.maxHp += add; p.hp = Math.min(p.maxHp, p.hp + add); this.restorePlates(p);
           }
+          else if (k === 'plate') {                          // Targeting Matrix: plate on the enemy + a zone now
+            p.plate += v;
+            this.addPlates(this.players[other(p.id)], v);
+            p.zonePending += v; this.nextZone(p);
+          }
           else if (k === 'gift') p.gifts.push({ t: CONFIG.GIFT_EVERY, tier: u.giftTier });   // clock starts at purchase
           else p[k] += v;
         }
@@ -240,7 +245,7 @@
     spawnZone(p) {
       p.zonePending = Math.max(0, p.zonePending - 1);
       p.stats.zones++;
-      const z = zoneSpec(p.zone);
+      const z = zoneSpec();
       p.zoneActive = {
         id: ++p.zoneId,
         x: 0.3 + this.rng() * 0.4, y: 0.3 + this.rng() * 0.42,
@@ -261,6 +266,14 @@
           if (attacker) { attacker.zonePending++; this.nextZone(attacker); }
         }
       }
+    }
+
+    // Targeting Matrix: re-split t's HP bar into more (smaller) plates. Plates whose lower
+    // divider is already above t's HP count as broken — no extra zones for those.
+    addPlates(t, n) {
+      const len = t.plates.length + n, chunk = t.maxHp / len;
+      t.plates = Array.from({ length: len }, (_, i) => i === 0 || t.hp > i * chunk);
+      this.events.push({ k: 'plates', pid: t.id, n: len });
     }
 
     // A broken plate comes back only when its whole chunk is repaired.
@@ -424,7 +437,7 @@
         atk: round1(p.atk * p.atkMult), rep: round1(p.rep), gat: round1(p.gat), crit: p.crit,
         autoAtk: round1(p.autoAtk), autoRep: round1(p.autoRep), autoGat: round1(p.autoGat),
         effects: { shield: +p.effects.shield.toFixed(1), overclock: +p.effects.overclock.toFixed(1), emp: +p.effects.emp.toFixed(1) },
-        abilities: p.abilities.slice(), zone: p.zone, plates: p.plates.slice(),
+        abilities: p.abilities.slice(), plates: p.plates.slice(),
         shopCdLeft: +p.shopCdLeft.toFixed(2), shopCdMax: this.shopCooldown(p),
         giftNext: p.gifts.length ? +Math.min(...p.gifts.map(g => g.t)).toFixed(1) : 0,
         critZone: {

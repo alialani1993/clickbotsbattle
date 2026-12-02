@@ -66,8 +66,8 @@
     // damage breaks a plate (HP drops below a divider), a crit zone opens for you on that bot
     // for `life` seconds; clicking it crits (×CRIT_MULT) and uses it up. A broken plate only
     // comes back once its whole chunk is repaired (no farming one divider).
-    // Targeting Matrix (per stack): zones `matrixGrow` bigger and `matrixLife` seconds longer.
-    CRIT_ZONE: { plates: 5, radius: 0.15, life: 2.5, matrixGrow: 0.25, matrixLife: 1 },
+    // Targeting Matrix (per stack): adds a permanent plate to the enemy and opens a crit zone at once.
+    CRIT_ZONE: { plates: 5, radius: 0.15, life: 2.5 },
     OVERCLOCK_MULT: 2,        // Overclock doubles manual clicks only (auto-clickers unaffected)
 
     // CPU opponent difficulty.
@@ -125,8 +125,7 @@
     { id: 'logistics', tier: 'silver', icon: '⏱️', name: 'Express Logistics', desc: 'Shop cooldown −1s',      kind: 'stat', mod: { shopCd: 1 } },
     { id: 'crate',     tier: 'silver', icon: '📦', name: 'Supply Crate',    desc: 'Free random Bronze upgrade every 10s', kind: 'stat', mod: { gift: 1 }, giftTier: 'bronze' },
     { id: 'airdrop',   tier: 'gold', icon: '🎁', name: 'Supply Drop',      desc: 'Free random Silver upgrade every 10s', kind: 'stat', mod: { gift: 1 }, giftTier: 'silver' },
-    { id: 'overdrive', tier: 'gold', icon: '⚡', name: 'Overdrive Core',   desc: 'Attack clicks ×1.5 (stacks)', kind: 'stat', mod: { atkMult: 0.5 } },
-    { id: 'matrix',    tier: 'gold', icon: '🎯', name: 'Targeting Matrix', desc: 'Crit zones 25% bigger, last 1s longer', kind: 'stat', mod: { zone: 1 } },
+    { id: 'matrix',    tier: 'gold', icon: '🎯', name: 'Targeting Matrix', desc: '+1 armor plate on the enemy (permanent) + instant crit zone', kind: 'stat', mod: { plate: 1 } },
     { id: 'laser',     tier: 'gold', icon: '🛰️', name: 'Orbital Laser',    desc: 'Auto: 80 damage / sec',      kind: 'stat', mod: { autoAtk: 80 } },
     { id: 'nanos',     tier: 'gold', icon: '🧬', name: 'Nano Swarm',       desc: 'Auto: 80 repair / sec',      kind: 'stat', mod: { autoRep: 80 } },
     { id: 'terraform',     tier: 'gold', icon: '🪐', name: 'Terraforming',       desc: 'Auto: +80 resources / sec',      kind: 'stat', mod: { autoGat: 80 } },
@@ -140,7 +139,7 @@
   // ---- per-mode power scaling (shared by server + UI so cards always match the game) ----
   const modePower = mode => (CONFIG.MATCH_MODES[mode] && CONFIG.MATCH_MODES[mode].powerMult) || 1;
   const modePrice = mode => (CONFIG.MATCH_MODES[mode] && CONFIG.MATCH_MODES[mode].priceMult) || 1;
-  const UNSCALED = ['crit', 'zone', 'shopCd', 'gift', 'maxHpPct'];   // flat effects; abilities keep their durations
+  const UNSCALED = ['crit', 'plate', 'shopCd', 'gift', 'maxHpPct'];   // flat effects; abilities keep their durations
   function scaledMod(u, mode) {
     const k = modePower(mode), out = {};
     for (const [key, v] of Object.entries(u.mod || {})) out[key] = UNSCALED.includes(key) ? v : v * k;
@@ -160,11 +159,8 @@
     return u.desc.replace(/[\d.]+/, fmtNum(v));
   }
 
-  // Crit zone size/lifetime for a player with `matrix` Targeting Matrix stacks.
-  const zoneSpec = (matrix = 0) => ({
-    r: CONFIG.CRIT_ZONE.radius * (1 + CONFIG.CRIT_ZONE.matrixGrow * matrix),
-    life: CONFIG.CRIT_ZONE.life + CONFIG.CRIT_ZONE.matrixLife * matrix,
-  });
+  // Crit zone size/lifetime.
+  const zoneSpec = () => ({ r: CONFIG.CRIT_ZONE.radius, life: CONFIG.CRIT_ZONE.life });
 
   const api = { CONFIG, UPGRADES, UPGRADE_BY_ID, scaledMod, describeUpgrade, modePrice, modePower, zoneSpec, fmt1, round1 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

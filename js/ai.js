@@ -78,12 +78,15 @@
 
     // ---------- crit zone aim ----------
     // Share of attack clicks that end up as crits: each plate (op.maxHp / plates HP) of damage
-    // opens one zone, caught with a chance that grows with zone size and lifetime (Matrix).
-    critRate(me, op, atkCps, matrix = me.zone || 0) {
-      const z = zoneSpec(matrix), g = z.r / CONFIG.CRIT_ZONE.radius;
-      const pHit = Math.min(0.95, this.d.zoneHit * g * g);
-      const caught = 1 - Math.pow(1 - pHit, Math.max(1, z.life * Math.max(atkCps, 0.5)));
-      const chunk = op.maxHp / CONFIG.CRIT_ZONE.plates;
+    // opens one zone; Targeting Matrix adds plates, so each zone needs less damage.
+    zoneCatch(atkCps) {
+      const z = zoneSpec();
+      return 1 - Math.pow(1 - Math.min(0.95, this.d.zoneHit), Math.max(1, z.life * Math.max(atkCps, 0.5)));
+    }
+    critRate(me, op, atkCps, extraPlates = 0) {
+      const caught = this.zoneCatch(atkCps);
+      const n = (op.plates ? op.plates.length : CONFIG.CRIT_ZONE.plates) + extraPlates;
+      const chunk = op.maxHp / n;
       return Math.min(0.5, caught * me.atk / chunk);
     }
 
@@ -166,10 +169,10 @@
         if (k === 'atk') rate += v * me.atkMult0 * r.atkCps;
         else if (k === 'autoAtk') rate += v;
         else if (k === 'atkMult') rate += v * (r.clickDps / Math.max(1, me.atkMult0));
-        else if (k === 'zone') {            // Targeting Matrix: bigger, longer zones → more caught
-          const m = me.zone || 0;
-          const dCrit = this.critRate(me, op, r.atkCps, m + v) - this.critRate(me, op, r.atkCps, m);
+        else if (k === 'plate') {           // Targeting Matrix: more plates on the enemy + one zone now
+          const dCrit = this.critRate(me, op, r.atkCps, v) - this.critRate(me, op, r.atkCps, 0);
           rate += dCrit * (CONFIG.CRIT_MULT - 1) * r.atkCps * me.atk;
+          once += v * this.zoneCatch(r.atkCps) * (CONFIG.CRIT_MULT - 1) * me.atk;
         }
         else if (k === 'rep') rate += Math.min(v * r.repCps, repairNeed + 1);
         else if (k === 'autoRep') rate += Math.min(v, repairNeed + 1);
