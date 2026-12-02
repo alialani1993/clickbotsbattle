@@ -189,3 +189,5 @@ In the browser console, `ClickBotsDebug().server` gives you the live server obje
 - **Keep the host's tab in the foreground.** Browsers throttle timers in background tabs, which makes the game stutter for both players.
 - **Some networks block peer-to-peer connections.** See "Online connection problems" above for adding a TURN relay (`CONFIG.TURN_SERVERS`).
 - Online play loads PeerJS from unpkg and fonts from Google Fonts, so it needs internet access. vs-CPU works offline.
+
+Fonts: Anonymous Pro and Orbitron (both SIL Open Font License, bundled in `fonts/` with their licence files).

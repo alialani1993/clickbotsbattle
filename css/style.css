@@ -10,7 +10,7 @@
   --op: #ff4f6d;
   --op-dark: #a3203a;
   --gold: #ffcc4d;
-  --bronze: #d98c4a;
+  --bronze: #c4683a;
   --silver: #c4cee0;
   --goldt: #ffd54a;
   --heal: #5cff9d;
@@ -711,3 +711,59 @@ body.spectating .crit-zone { opacity: .6; }
 .ml-back:hover .ml-back-arrow { transform: translateX(-3px); }
 .ml-back:active { transform: translateY(1px); }
 .ml-title { font-size: 18px; letter-spacing: 3px; color: var(--me); margin: 8px 0 0; }
+
+/* ---------- brand suite: Orbitron display type + arrowhead icons ---------- */
+@font-face { font-family: 'Orbitron'; src: url('../fonts/Orbitron.ttf') format('truetype'); font-weight: 400 900; font-display: swap; }
+[data-theme="hud"] { --font-display: 'Orbitron', 'Anonymous Pro', sans-serif; }
+[data-theme="hud"] .timer, [data-theme="hud"] .room-code, [data-theme="hud"] .res, [data-theme="hud"] .crit-meter, [data-theme="hud"] .float { font-family: var(--font); }
+[data-theme="hud"] .ml-title, [data-theme="hud"] .ml-sub, [data-theme="hud"] .ml-tile b, [data-theme="hud"] .ml-back, [data-theme="hud"] .cl-btn,
+[data-theme="hud"] .act-txt, [data-theme="hud"] .tut-title { font-family: var(--font-display); }
+.bi { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex-shrink: 0; }
+.logo { display: flex; align-items: center; gap: .3em; }
+.logo-mark { width: 1.3em; height: 1.3em; flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(60, 242, 255, .35)); }
+[data-theme="hud"] .logo { font-weight: 900; font-size: clamp(22px, 6vw, 34px); letter-spacing: 3px; }
+[data-theme="hud"] .logo .logo-word { color: var(--text); }
+[data-theme="hud"] .logo .logo-word b { color: var(--me); font-weight: 900; }
+.ml-tile span .bi { width: 44px; height: 44px; vertical-align: 0; }
+.ml-back .bi-back { width: 16px; height: 16px; vertical-align: 0; }
+.act-ico .bi { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* HP bar as armor plates: a box per plate; a broken plate keeps a red outline */
+[data-theme="hud"] .hpbar.plated { border: 0; background: transparent; box-shadow: none; overflow: hidden; }
+.hpbar.plated .plate-seg { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1px solid rgba(60, 242, 255, .5); background: rgba(2, 10, 16, .55); z-index: 0; pointer-events: none; }
+.op .hpbar.plated .plate-seg { border-color: rgba(255, 61, 94, .5); }
+.hpbar.plated .plate-seg.broken { border: 2px solid var(--op); background: repeating-linear-gradient(135deg, rgba(255, 61, 94, .14) 0 4px, transparent 4px 8px); z-index: 3; }
+.op .hpbar.plated .plate-seg.broken { border-color: var(--gold); background: repeating-linear-gradient(135deg, rgba(255, 181, 71, .14) 0 4px, transparent 4px 8px); }
+.hpbar.plated .plate-tick { width: 4px; margin-left: -2px; background: var(--bg); z-index: 4; }
+.op .hpbar.plated .plate-tick { margin-left: 0; margin-right: -2px; }
+.hpbar.plated .hpghost { z-index: 1; }
+.hpbar.plated .hpfill { z-index: 2; }
+.hpbar.plated .hptext { z-index: 5; }
+
+/* shop: tier chips + tier-coloured box borders */
+[data-theme="hud"] .tier.bronze { --tc: #c4683a; border-color: rgba(196, 104, 58, .6); background: linear-gradient(#c4683a,#c4683a) top left / 14px 2px no-repeat, linear-gradient(#c4683a,#c4683a) top left / 2px 14px no-repeat, linear-gradient(#c4683a,#c4683a) top right / 14px 2px no-repeat, linear-gradient(#c4683a,#c4683a) top right / 2px 14px no-repeat, linear-gradient(#c4683a,#c4683a) bottom left / 14px 2px no-repeat, linear-gradient(#c4683a,#c4683a) bottom left / 2px 14px no-repeat, linear-gradient(#c4683a,#c4683a) bottom right / 14px 2px no-repeat, linear-gradient(#c4683a,#c4683a) bottom right / 2px 14px no-repeat, rgba(3, 14, 22, .86); }
+[data-theme="hud"] .tier.silver { --tc: #c4cee0; border-color: rgba(196, 206, 224, .45); background: linear-gradient(#c4cee0,#c4cee0) top left / 14px 2px no-repeat, linear-gradient(#c4cee0,#c4cee0) top left / 2px 14px no-repeat, linear-gradient(#c4cee0,#c4cee0) top right / 14px 2px no-repeat, linear-gradient(#c4cee0,#c4cee0) top right / 2px 14px no-repeat, linear-gradient(#c4cee0,#c4cee0) bottom left / 14px 2px no-repeat, linear-gradient(#c4cee0,#c4cee0) bottom left / 2px 14px no-repeat, linear-gradient(#c4cee0,#c4cee0) bottom right / 14px 2px no-repeat, linear-gradient(#c4cee0,#c4cee0) bottom right / 2px 14px no-repeat, rgba(3, 14, 22, .86); }
+[data-theme="hud"] .tier.gold { --tc: #ffcf4a; border-color: rgba(255, 207, 74, .55); background: linear-gradient(#ffcf4a,#ffcf4a) top left / 14px 2px no-repeat, linear-gradient(#ffcf4a,#ffcf4a) top left / 2px 14px no-repeat, linear-gradient(#ffcf4a,#ffcf4a) top right / 14px 2px no-repeat, linear-gradient(#ffcf4a,#ffcf4a) top right / 2px 14px no-repeat, linear-gradient(#ffcf4a,#ffcf4a) bottom left / 14px 2px no-repeat, linear-gradient(#ffcf4a,#ffcf4a) bottom left / 2px 14px no-repeat, linear-gradient(#ffcf4a,#ffcf4a) bottom right / 14px 2px no-repeat, linear-gradient(#ffcf4a,#ffcf4a) bottom right / 2px 14px no-repeat, rgba(3, 14, 22, .86); }
+.tier-chip { display: inline-flex; align-items: center; gap: 8px; color: var(--tc, currentColor); line-height: 1; }
+.tier-arrows { width: 1.35em; flex-shrink: 0; }
+[data-theme="hud"] .tier-head { align-items: center; }
+@media (max-width: 700px) {
+  .tier-chip { flex-direction: column; gap: 4px; font-size: 10px; letter-spacing: 1px; }   /* phone: arrows above the tier name */
+  .shop.many .tier-chip { font-size: 9px; letter-spacing: .5px; }
+  .tier-arrows { width: 14px; }
+  [data-theme="hud"] .action-label { font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
+}
+}
+
+[data-theme="hud"] { --bronze: #c4683a; --goldt: #ffcf4a; }
+
+/* upgrade icons (brand suite 05) replace emoji; sized from the surrounding text like the emoji were */
+.ui { width: 1.3em; height: 1.3em; vertical-align: -.3em; flex-shrink: 0; display: inline-block; }
+.ui.ui-clock { width: 1em; height: 1em; vertical-align: -.15em; }
+.card-ico .ui, .upg-ico .ui { width: 100%; height: 100%; max-width: 1.6em; max-height: 1.6em; vertical-align: middle; }
+.abil-ico .ui, .abil-slot .ui, .tv-slot .ui { width: 1.4em; height: 1.4em; }
+.effect-tag .ui { width: 1.15em; height: 1.15em; }
+.float .ui { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
+
+/* owned-upgrade icon rows removed (the stats line + activity bars already show their effect) */
+.upg-icons { display: none !important; }

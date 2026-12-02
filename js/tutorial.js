@@ -18,19 +18,19 @@
     {
       title: 'Click to fight',
       art: () => `<div class="tv tv-arena">
-          <div class="tv-lane"><img src="${MECH_ME()}" alt=""><span class="tv-tap"></span><em class="me">🛠️ REPAIR</em></div>
-          <div class="tv-lane mid"><div class="tv-gem">${crystal()}</div><span class="tv-tap d2"></span><em class="gold">⛏️ MINE</em></div>
-          <div class="tv-lane"><img class="flip" src="${MECH_OP()}" alt=""><span class="tv-tap d3"></span><em class="op">⚔️ ATTACK</em></div></div>`,
+          <div class="tv-lane"><img src="${MECH_ME()}" alt=""><span class="tv-tap"></span><em class="me">${BRAND.mini('rep')} REPAIR</em></div>
+          <div class="tv-lane mid"><div class="tv-gem">${crystal()}</div><span class="tv-tap d2"></span><em class="gold">${BRAND.mini('gat')} MINE</em></div>
+          <div class="tv-lane"><img class="flip" src="${MECH_OP()}" alt=""><span class="tv-tap d3"></span><em class="op">${BRAND.mini('atk')} ATTACK</em></div></div>`,
       body: `<b>Your mech (left):</b> click to repair. <b>Crystal (middle):</b> click to mine resources.
              <b>Enemy mech (right):</b> click to attack. Split your clicks wisely.`,
     },
     {
       title: 'Race for upgrades',
       art: () => `<div class="tv tv-shop">
-          <div class="tv-tier bronze"><i>BRONZE ◆40</i><span>👊 +1 attack</span><span>⛏️ +1 mining</span></div>
-          <div class="tv-tier silver"><i>SILVER ◆100</i><span class="taken">🔫 Auto-Turret</span><span>🛸 Repair Drone</span></div>
-          <div class="tv-tier gold"><i>GOLD ◆200</i><span>🎯 Matrix</span><span>🛰️ Laser</span></div>
-          <div class="tv-note">Enemy took 🔫 Auto-Turret!</div></div>`,
+          <div class="tv-tier bronze"><i>BRONZE ◆40</i><span>${BRAND.upg('fists')} +1 attack</span><span>${BRAND.upg('pickaxe')} +1 mining</span></div>
+          <div class="tv-tier silver"><i>SILVER ◆100</i><span class="taken">${BRAND.upg('turret')} Auto-Turret</span><span>${BRAND.upg('drone')} Repair Drone</span></div>
+          <div class="tv-tier gold"><i>GOLD ◆200</i><span>${BRAND.upg('matrix')} Matrix</span><span>${BRAND.upg('laser')} Laser</span></div>
+          <div class="tv-note">Enemy took ${BRAND.upg('turret')} Auto-Turret!</div></div>`,
       body: `Spend resources in the shop. <b>Both players share the same cards</b>: when anyone buys one, a new card replaces it
              for both. Grab the good ones first! Each tier has a fixed price, and the shop cools down for a few seconds after each purchase. Auto-clickers keep working while you click.`,
     },
@@ -45,8 +45,8 @@
     {
       title: 'Save abilities',
       art: () => `<div class="tv tv-abil">
-          <div class="tv-slot shield">🔰<kbd>1</kbd></div><div class="tv-slot overclock">🌀<kbd>2</kbd></div>
-          <div class="tv-abil-list"><span>🔰 <b>Shield</b>: block 80% of damage</span><span>🌀 <b>Overclock</b>: 3s of double clicks</span><span>📡 <b>EMP</b>: enemy autos offline</span></div></div>`,
+          <div class="tv-slot shield">${BRAND.upg('shield')}<kbd>1</kbd></div><div class="tv-slot overclock">${BRAND.upg('overclock')}<kbd>2</kbd></div>
+          <div class="tv-abil-list"><span>${BRAND.upg('shield')} <b>Shield</b>: block 80% of damage</span><span>${BRAND.upg('overclock')} <b>Overclock</b>: 3s of double clicks</span><span>${BRAND.upg('emp')} <b>EMP</b>: enemy autos offline</span></div></div>`,
       body: `Gold <b>abilities</b> don't fire when bought; they go into your <b>2 ability slots</b> under your mech.
              Fire them at the right moment (button or keys <b>1</b>/<b>2</b>), like a Shield when the enemy Overclocks.
              With both slots full, use one before buying another.`,
@@ -55,8 +55,8 @@
       title: 'Read your opponent',
       art: () => `<div class="tv tv-read">
           <div class="tv-bars">${[[80, 35], [20, 70], [55, 50]].map(([a, b], i) =>
-            `<div><span class="me" style="height:${a}%"></span><span class="op" style="height:${b}%"></span><em>${['⚔️', '🛠️', '◆'][i]}</em></div>`).join('')}</div>
-          <div class="tv-read-side"><span class="tv-cps">⚡<b>7.4</b> CPS</span><span class="tv-held">Enemy holds: <b>🔰</b></span></div></div>`,
+            `<div><span class="me" style="height:${a}%"></span><span class="op" style="height:${b}%"></span><em>${[BRAND.mini('atk'), BRAND.mini('rep'), BRAND.mini('gat')][i]}</em></div>`).join('')}</div>
+          <div class="tv-read-side"><span class="tv-cps">⚡<b>7.4</b> CPS</span><span class="tv-held">Enemy holds: <b>${BRAND.upg('shield')}</b></span></div></div>`,
       body: `The bars show what each player is doing <b>right now</b>: damage, repair and mining, auto-clickers included.
              Watch the enemy's <b>clicks per second</b> and their <b>held abilities</b> to plan your next move.`,
     },
@@ -64,7 +64,7 @@
       title: 'Ready to launch',
       art: () => `<div class="tv tv-modes">
           <div><b>BLITZ</b><small>1:00</small></div><div class="on"><b>STANDARD</b><small>2:00</small></div><div><b>MARATHON</b><small>5:00</small></div>
-          <p>🤖 vs CPU · 🌐 Host or Join online · 👁 Spectate</p></div>`,
+          <p>${BRAND.icon('cpu')} vs CPU · ${BRAND.icon('mark')} Host or Join online · 👁 Spectate</p></div>`,
       body: `Pick a match length, then practice against the CPU or challenge a friend: <b>Host</b> a match and share the room code.
              You can reopen this guide anytime from <b>How to play</b>.`,
       last: true,

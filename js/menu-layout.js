@@ -22,15 +22,15 @@
     D(p) {
       const home = h('div', 'ml-pane'), cpuPane = h('div', 'ml-pane'), onPane = h('div', 'ml-pane');
       const tiles = h('div', 'ml-tiles', `
-        <button type="button" class="ml-tile" data-go="cpu"><span>🤖</span><b>vs CPU</b><small>Practice against the computer</small></button>
-        <button type="button" class="ml-tile" data-go="online"><span>🌐</span><b>Online</b><small>Host, join or spectate</small></button>`);
+        <button type="button" class="ml-tile" data-go="cpu"><span>${BRAND.icon('cpu')}</span><b>vs CPU</b><small>Practice against the computer</small></button>
+        <button type="button" class="ml-tile" data-go="online"><span>${BRAND.icon('mark')}</span><b>Online</b><small>Host, join or spectate</small></button>`);
       home.append(p.name, tiles, p.help);
-      const back = () => { const b = h('button', 'ml-back'); b.type = 'button'; b.innerHTML = '<svg class="ml-back-arrow" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg><span>Back</span>'; b.onclick = () => go('home'); return b; };
+      const back = () => { const b = h('button', 'ml-back'); b.type = 'button'; b.innerHTML = BRAND.icon('back') + '<span>Back</span>'; b.onclick = () => go('home'); return b; };
       const slotCpu = h('div'), slotOn = h('div');
       p.cpu.querySelector('h2').textContent = 'Opponent';
-      cpuPane.append(back(), h('h2', 'ml-title', '🤖 vs CPU'), slotCpu, p.cpu);
+      cpuPane.append(back(), h('h2', 'ml-title', 'vs CPU'), slotCpu, p.cpu);
       p.online.querySelector('h2').remove();
-      onPane.append(back(), h('h2', 'ml-title', '🌐 Online'), h('h3', 'ml-sub', 'Host a match'), slotOn, $('rowHost'),
+      onPane.append(back(), h('h2', 'ml-title', 'Online'), h('h3', 'ml-sub', 'Host a match'), slotOn, $('rowHost'),
         h('hr', 'ml-hr'), h('h3', 'ml-sub', 'Join or watch'), $('rowJoin'), $('netStatus'));
       const go = where => {
         home.hidden = where !== 'home'; cpuPane.hidden = where !== 'cpu'; onPane.hidden = where !== 'online';

@@ -2,6 +2,7 @@
  * Pure view: takes server snapshots and draws them. Inputs are forwarded
  * through ui.onAction(msg); the UI never changes game state itself. */
 (function (root) {
+  const escHtml = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const { CONFIG, UPGRADE_BY_ID, describeUpgrade, fmt1 } = root;
   const $ = id => document.getElementById(id);
 
@@ -152,7 +153,7 @@
 
     // ---------- activity bars (what each player is spending effort on) ----------
     initActivity() {
-      const ACTS = [['dmg', '⚔️', 'Damage'], ['rep', '🛠️', 'Repair'], ['res', '◆', 'Mine']];
+      const ACTS = [['dmg', BRAND.icon('attack'), 'Damage'], ['rep', BRAND.icon('repair'), 'Repair'], ['res', BRAND.icon('mine'), 'Mine']];
       const side = who => `<div class="act-side ${who}"><div class="act-bar"><i class="m"></i><i class="a"></i></div><span class="v">0</span></div>`;
       const el = document.createElement('div');
       el.id = 'activity';
@@ -280,16 +281,22 @@
 
     hp(side, p) {
       const bar = $(side + 'HpFill').parentNode, n = p.plates ? p.plates.length : 0;
-      if (n && bar._n !== n) {               // armor plate dividers on the HP bar
+      if (n && bar._n !== n) {               // HP bar drawn as armor plates (one box per plate)
         bar._n = n;
-        bar.querySelectorAll('.plate-tick').forEach(t => t.remove());
-        for (let i = 1; i < n; i++) {
-          const t = document.createElement('i');
-          t.className = 'plate-tick';
-          t.style[side === 'op' ? 'right' : 'left'] = (i / n * 100) + '%';
-          bar.appendChild(t);
+        bar.classList.add('plated');
+        bar.querySelectorAll('.plate-tick, .plate-seg').forEach(t => t.remove());
+        bar._segs = [];
+        const edge = side === 'op' ? 'right' : 'left';
+        for (let i = 0; i < n; i++) {
+          const s = document.createElement('i');
+          s.className = 'plate-seg';
+          s.style[edge] = (i / n * 100) + '%';
+          s.style.width = (100 / n) + '%';
+          bar.appendChild(s); bar._segs.push(s);
+          if (i) { const t = document.createElement('i'); t.className = 'plate-tick'; t.style[edge] = (i / n * 100) + '%'; bar.appendChild(t); }
         }
       }
+      if (bar._segs) bar._segs.forEach((s, i) => s.classList.toggle('broken', !p.plates[i]));
       const pct = Math.max(0, p.hp / p.maxHp * 100);
       $(side + 'HpFill').style.width = pct + '%';
       $(side + 'HpGhost').style.width = pct + '%';
@@ -300,11 +307,11 @@
       const key = [p.atk, p.rep, p.gat, p.autoAtk, p.autoRep, p.autoGat].join();
       if (el._k === key) return; el._k = key;
       const autos = [];
-      if (p.autoAtk) autos.push(`⚔️${fmt1(p.autoAtk)}/s`);
-      if (p.autoRep) autos.push(`🛠️${fmt1(p.autoRep)}/s`);
-      if (p.autoGat) autos.push(`◆${fmt1(p.autoGat)}/s`);
+      if (p.autoAtk) autos.push(`${BRAND.mini('atk')}${fmt1(p.autoAtk)}/s`);
+      if (p.autoRep) autos.push(`${BRAND.mini('rep')}${fmt1(p.autoRep)}/s`);
+      if (p.autoGat) autos.push(`${BRAND.mini('gat')}${fmt1(p.autoGat)}/s`);
       el.innerHTML = `ATK <b>${fmt1(p.atk)}</b> · REP <b>${fmt1(p.rep)}</b> · MINE <b>${fmt1(p.gat)}</b>`
-        + (autos.length ? `<br>🤖 ${autos.join(' ')}` : '');
+        + (autos.length ? `<br>${BRAND.mini('clock')} ${autos.join(' ')}` : '');
     },
 
     upgIcons(id, upgrades) {
@@ -328,10 +335,10 @@
       if (p.effects.shield <= 0 && bubble) bubble.remove();
       el.classList.toggle('overclock', p.effects.overclock > 0);
       const tags = [];
-      if (p.effects.shield > 0) tags.push(`🔰 ${Math.ceil(p.effects.shield)}s`);
-      if (p.effects.overclock > 0) tags.push(`🌀 ${Math.ceil(p.effects.overclock)}s`);
-      if (p.effects.emp > 0) tags.push(`📡 autos off ${Math.ceil(p.effects.emp)}s`);
-      if (p.giftNext > 0) tags.push(`🎁 ${Math.ceil(p.giftNext)}s`);
+      if (p.effects.shield > 0) tags.push(`${BRAND.upg('shield')} ${Math.ceil(p.effects.shield)}s`);
+      if (p.effects.overclock > 0) tags.push(`${BRAND.upg('overclock')} ${Math.ceil(p.effects.overclock)}s`);
+      if (p.effects.emp > 0) tags.push(`${BRAND.upg('emp')} EMP ${Math.ceil(p.effects.emp)}s`);
+      if (p.giftNext > 0) tags.push(`${BRAND.upg('crate')} ${Math.ceil(p.giftNext)}s`);
       el.classList.toggle('emped', p.effects.emp > 0);
       const tagEl = el.querySelector('.effect-tags');
       const k = tags.join('|');
@@ -346,7 +353,7 @@
         this.el.shop.classList.toggle('many', CONFIG.OFFERS_PER_TIER >= 3);
         this.el.shop.innerHTML = Object.entries(CONFIG.TIERS).map(([tier, info]) => `
           <div class="tier ${tier}">
-            <div class="tier-head"><span>${info.label}</span><span class="tier-cost">◆ ${me.costs[tier]}</span></div>
+            <div class="tier-head"><span class="tier-chip">${BRAND.tierArrows(tier)}<span>${info.label}</span></span><span class="tier-cost">◆ ${me.costs[tier]}</span></div>
             <div class="cards">
               ${offers[tier].map((id, idx) => { const u = UPGRADE_BY_ID[id]; return `
                 <button class="card" data-tier="${tier}" data-idx="${idx}" data-id="${id}" data-cost="${me.costs[tier]}" title="${describeUpgrade(u, this._mode)}">
@@ -375,7 +382,7 @@
       if (ev.k === 'hit') {
         const tgt = botOf(ev.to);
         if (!ev.auto) this.pip(tgt, ev.from === myId);
-        this.float(tgt, (ev.crit ? 'CRIT -' : '-') + ev.amt, 'dmg' + (ev.crit ? ' crit' : '') + (ev.auto ? ' auto' : ''), ev.auto ? '🤖 ' : '');
+        this.float(tgt, (ev.crit ? 'CRIT -' : '-') + ev.amt, 'dmg' + (ev.crit ? ' crit' : '') + (ev.auto ? ' auto' : ''), ev.auto ? BRAND.mini('clock') + ' ' : '');
         restart(tgt, 'hit', 140);
         if (ev.crit || !ev.auto) this.sparks(tgt, ev.crit ? 16 : 3, ev.crit ? '#ffe14a' : ev.to === myId ? '#33e6b0' : '#ff4f6d');
         if (ev.crit) {                       // make crits feel big: flash, punch, shake
@@ -386,13 +393,13 @@
       } else if (ev.k === 'heal') {
         const tgt = botOf(ev.pid);
         if (!ev.auto) this.pip(tgt, ev.pid === myId);
-        if (ev.amt > 0) this.float(tgt, '+' + ev.amt, 'heal' + (ev.auto ? ' auto' : ''), ev.auto ? '🤖 ' : '');
+        if (ev.amt > 0) this.float(tgt, '+' + ev.amt, 'heal' + (ev.auto ? ' auto' : ''), ev.auto ? BRAND.mini('clock') + ' ' : '');
         restart(tgt, 'healed', 160);
         if (ev.pid === myId && !ev.auto) SFX.heal();
       } else if (ev.k === 'gain') {
         if (!ev.auto) this.pip(this.el.node, ev.pid === myId);
         if (ev.pid === myId) {
-          this.float(this.el.node, '+' + ev.amt + ' ◆', 'gain' + (ev.auto ? ' auto' : ''), ev.auto ? '🤖 ' : '');
+          this.float(this.el.node, '+' + ev.amt + ' ◆', 'gain' + (ev.auto ? ' auto' : ''), ev.auto ? BRAND.mini('clock') + ' ' : '');
           restart(this.el.node, 'mined', 140);
           if (!ev.auto) SFX.gain();
         }
@@ -403,7 +410,7 @@
         if (ev.pid === myId) { SFX.buy(); card && restart(card, 'fresh', 700); }
         else if (card) {           // the opponent won the race: show what they took
           restart(card, 'taken', 900);
-          if (!this._missed.has(ev.tier + ev.idx)) this.float(card, `${this.spectator ? this._opName : 'Enemy'} took ${u.icon} ${u.name}`, 'taken');
+          if (!this._missed.has(ev.tier + ev.idx)) this.float(card, `${this.spectator ? escHtml(this._opName) : 'Enemy'} took ${u.icon} ${u.name}`, 'taken');
         }
       } else if (ev.k === 'ability') {
         const u = UPGRADE_BY_ID[ev.id];
@@ -420,7 +427,7 @@
         SFX.tick();
       } else if (ev.k === 'gift') {          // Supply Drop delivered a free Bronze upgrade
         const u = UPGRADE_BY_ID[ev.id];
-        this.float(botOf(ev.pid), `🎁 ${u.icon} ${u.name}`, 'buy');
+        this.float(botOf(ev.pid), `${BRAND.upg('crate')} ${u.icon} ${u.name}`, 'buy');
         if (ev.pid === myId) SFX.buy();
       } else if (ev.k === 'cooldown' && ev.pid === myId) {
         if (!this._cdMsg || performance.now() - this._cdMsg > 800) { this._cdMsg = performance.now(); this.float(this.el.shop, 'Shop cooling down', 'miss'); }
@@ -465,7 +472,7 @@
         const ix = Math.min(W - R - 6, Math.max(tx, lastX[side] + 16)); lastX[side] = ix;
         const iconY = mineBuy ? top - 9 : H - bot + 17, edgeY = mineBuy ? top - 4 : H - bot + 4, lineY = y(dAt(t));
         return `<path d="M${ix.toFixed(1)},${edgeY} L${tx.toFixed(1)},${(edgeY + (mineBuy ? 6 : -6))} L${tx.toFixed(1)},${lineY.toFixed(1)}" fill="none" stroke="${mineBuy ? 'var(--me)' : 'var(--op)'}" stroke-opacity=".4" stroke-dasharray="2 3"/>
-          <text x="${ix.toFixed(1)}" y="${iconY}" font-size="13" text-anchor="middle"><title>${mineBuy ? 'You' : 'Enemy'}: ${u.name} at ${fmtT(t)}</title>${u.icon}</text>`;
+          <g><title>${mineBuy ? 'You' : 'Enemy'}: ${u.name} at ${fmtT(t)}</title>${u.icon.replace('<svg ', `<svg x="${(ix - 8).toFixed(1)}" y="${iconY - 12}" width="16" height="16" `)}</g>`;
       }).join('');
 
       el.innerHTML = `<div class="g-head"><span>HP lead over time</span><span class="g-key"><i class="me"></i>${this.spectator ? s.players[myId].name : 'You'} ahead <i class="op"></i>${this.spectator ? s.players[myId === 'p1' ? 'p2' : 'p1'].name : 'Enemy'} ahead</span></div>
@@ -563,7 +570,7 @@
       const c = centerOf(target);
       const d = document.createElement('div');
       d.className = 'float ' + cls;
-      d.textContent = prefix + text;
+      d.innerHTML = prefix + text;   // text may hold an inline icon (all other text is escaped by callers)
       d.style.left = (c.x + (Math.random() - 0.5) * c.w * 0.6) + 'px';
       d.style.top = (c.y - c.h * 0.15 + (Math.random() - 0.5) * c.h * 0.3) + 'px';
       this.el.fx.appendChild(d);

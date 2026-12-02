@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>ClickBots PvP — Prototype</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <meta name="description" content="Fast-paced 2-minute PvP clicker: attack, repair, mine, upgrade.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=48">
+  <link rel="stylesheet" href="css/style.css?v=49">
   <!-- PeerJS: WebRTC data channels for online play (host browser acts as the server) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
@@ -16,7 +17,7 @@
   <!-- ================= MENU ================= -->
   <section id="menu" class="screen active">
     <div class="menu-card">
-      <h1 class="logo"><span class="logo-bot">🤖</span> Click<span>Bots</span></h1>
+      <h1 class="logo" aria-label="ClickBots"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M51.9 46.7 L86.2 26.9 L65.0 24.0 L51.9 7.1 Z" fill="none" stroke="#3cf2ff" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"></path><path d="M53.9 50.0 L88.1 69.8 L80.0 50.0 L88.1 30.2 Z" fill="none" stroke="#3cf2ff" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"></path><path d="M51.9 53.3 L51.9 92.9 L65.0 76.0 L86.2 73.1 Z" fill="#3cf2ff"></path><path d="M48.1 53.3 L13.8 73.1 L35.0 76.0 L48.1 92.9 Z" fill="none" stroke="#3cf2ff" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"></path><path d="M46.1 50.0 L11.9 30.2 L20.0 50.0 L11.9 69.8 Z" fill="none" stroke="#3cf2ff" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"></path><path d="M48.1 46.7 L48.1 7.1 L35.0 24.0 L13.8 26.9 Z" fill="#ff3d5e"></path></svg><span class="logo-word">Click<b>Bots</b></span></h1>
       <p class="tag">Attack, repair, mine, upgrade. Last bot standing wins.</p>
 
       <label class="field">
@@ -65,10 +66,10 @@
       </div>
 
       <div class="row menu-help">
-        <button id="btnTutorial" class="btn ghost" type="button">📖 How to play</button>
-        <button id="btnUpgrades" class="btn ghost" type="button">🛠 Upgrades</button>
+        <button id="btnTutorial" class="btn ghost" type="button">How to play</button>
+        <button id="btnUpgrades" class="btn ghost" type="button">Upgrades</button>
       </div>
-      <p class="build"><button id="btnChangelog" class="cl-btn" type="button" title="See what changed in each build"><span class="cl-btn-ico">📋</span><span>Changelog</span><span class="cl-btn-build">build 48</span><span class="cl-btn-arrow">›</span></button></p>
+      <p class="build"><button id="btnChangelog" class="cl-btn" type="button" title="See what changed in each build"><span class="cl-btn-ico">📋</span><span>Changelog</span><span class="cl-btn-build">build 49</span><span class="cl-btn-arrow">›</span></button></p>
     </div>
   </section>
 
@@ -112,20 +113,20 @@
     <main class="arena">
       <div class="lane me">
         <div id="meBot" class="target bot me" role="button" aria-label="Repair your bot"></div>
-        <div class="action-label">🛠️ REPAIR</div>
+        <div class="action-label"><svg class="bi" viewBox="0 0 100 100" aria-hidden="true"><path d="M92.0 50.0 L62.0 62.6 L74.0 50.0 L62.0 37.4 Z" fill="#5dffb0"></path><path d="M50.0 92.0 L37.4 62.0 L50.0 74.0 L62.6 62.0 Z" fill="#5dffb0"></path><path d="M8.0 50.0 L38.0 37.4 L26.0 50.0 L38.0 62.6 Z" fill="#5dffb0"></path><path d="M50.0 8.0 L62.6 38.0 L50.0 26.0 L37.4 38.0 Z" fill="#5dffb0"></path></svg> REPAIR</div>
         <div id="meStats" class="stats"></div>
         <div id="meUpg" class="upg-icons"></div>
       </div>
 
       <div class="lane mid">
         <div id="node" class="target node" role="button" aria-label="Mine resources"></div>
-        <div class="action-label">⛏️ MINE</div>
+        <div class="action-label"><svg class="bi" viewBox="0 0 100 100" aria-hidden="true"><path d="M50.0 62.0 L29.5 8.0 L50.0 21.0 L70.5 8.0 Z" fill="#ffb547"></path><path d="M50.0 67.0 L61.3 73.5 L61.3 86.5 L50.0 93.0 L38.7 86.5 L38.7 73.5 Z" fill="none" stroke="#ffb547" stroke-width="5" stroke-linejoin="round"></path></svg> MINE</div>
         <div class="res"><span class="res-ico">◆</span><span id="resCount">0</span></div>
       </div>
 
       <div class="lane op">
         <div id="opBot" class="target bot op" role="button" aria-label="Attack enemy bot"></div>
-        <div class="action-label">⚔️ ATTACK</div>
+        <div class="action-label"><svg class="bi" viewBox="0 0 100 100" aria-hidden="true"><path d="M86.0 50.0 L20.0 77.7 L34.5 50.0 L20.0 22.3 Z" fill="#ff3d5e"></path><path d="M95.0 30.0 L91.6 40.2 L90.5 35.4 L85.5 35.1 Z" fill="#ffb547"></path><path d="M95.0 70.0 L85.5 64.9 L90.5 64.6 L91.6 59.8 Z" fill="#ffb547"></path></svg> ATTACK</div>
         <div id="opStats" class="stats"></div>
         <div id="opUpg" class="upg-icons"></div>
       </div>
@@ -151,16 +152,18 @@
     </div>
   </section>
 
-  <script src="js/config.js?v=48"></script>
-  <script src="js/server.js?v=48"></script>
-  <script src="js/ai.js?v=48"></script>
-  <script src="js/sfx.js?v=48"></script>
-  <script src="js/net.js?v=48"></script>
-  <script src="js/ui.js?v=48"></script>
-  <script src="js/tutorial.js?v=48"></script>
-  <script src="js/upgrades-list.js?v=48"></script>
-  <script src="js/changelog.js?v=48"></script>
-  <script src="js/menu-layout.js?v=48"></script>
-  <script src="js/main.js?v=48"></script>
+  <script src="js/config.js?v=49"></script>
+  <script src="js/server.js?v=49"></script>
+  <script src="js/ai.js?v=49"></script>
+  <script src="js/sfx.js?v=49"></script>
+  <script src="js/net.js?v=49"></script>
+  <script src="js/brand.js?v=49"></script>
+  <script src="js/upgrade-icons.js?v=49"></script>
+  <script src="js/ui.js?v=49"></script>
+  <script src="js/tutorial.js?v=49"></script>
+  <script src="js/upgrades-list.js?v=49"></script>
+  <script src="js/changelog.js?v=49"></script>
+  <script src="js/menu-layout.js?v=49"></script>
+  <script src="js/main.js?v=49"></script>
 </body>
 </html>

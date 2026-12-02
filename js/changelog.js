@@ -3,6 +3,15 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 49, date: '2026-12-02', changes: [
+      ['visual', 'New brand: hexagon logo of two facing cursors, Orbitron titles and buttons, new browser-tab icon'],
+      ['visual', 'New icons for every upgrade, built from the arrowhead: color = stat, more shapes = stronger, clock = automatic'],
+      ['visual', 'HP bars are drawn as armor plates; a broken plate shows an outlined, striped box'],
+      ['visual', 'Shop sections framed in their tier color, with stacked arrows: 1 Bronze, 2 Silver, 3 Gold'],
+      ['visual', 'Crit always shown as a yellow circle with a red arrowhead; vs CPU tile shows a CPU chip'],
+      ['visual', 'Removed the owned-upgrade icon rows under the mechs (stats lines show their effect)'],
+      ['fix', 'Enemy HP bar shows true red instead of pink'],
+    ] },
     { build: 48, date: '2026-12-02', changes: [
       ['visual', 'Removed the PVP sticker from the title'],
     ] },
