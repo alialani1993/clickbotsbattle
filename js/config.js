@@ -85,11 +85,11 @@
 
     MAX_CLICKS_PER_SEC: 20,   // server-side anti-macro cap (inputs above this are dropped)
 
-    // Per-tier price; each purchase in a tier raises that tier's price.
+    // Per-tier price. growth = price multiplier per purchase in that tier (1 = fixed price).
     TIERS: {
-      bronze: { label: 'Bronze', baseCost: 20,  growth: 1.2 },
-      silver: { label: 'Silver', baseCost: 50,  growth: 1.25 },
-      gold:   { label: 'Gold',   baseCost: 100, growth: 1.3 },
+      bronze: { label: 'Bronze', baseCost: 20,  growth: 1 },
+      silver: { label: 'Silver', baseCost: 50,  growth: 1 },
+      gold:   { label: 'Gold',   baseCost: 100, growth: 1 },
     },
     OFFERS_PER_TIER: 3,       // random choices shown per tier (GDD: random within tier)
   };

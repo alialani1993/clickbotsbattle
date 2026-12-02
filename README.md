@@ -63,7 +63,7 @@ The server also caps each player at 20 clicks/sec (`MAX_CLICKS_PER_SEC`) to blun
 
 ## Tuning
 
-All the numbers are in **`js/config.js`**: match modes, HP, per-click values, tier prices and price growth, the CPS and activity-bar windows, and the full upgrade pool, including the timed Shield and Overclock effects. Add an upgrade by adding one line to `UPGRADES`. To give a mode its own starting HP, add `startHp` to that mode in `MATCH_MODES`.
+All the numbers are in **`js/config.js`**: match modes, HP, per-click values, tier prices (fixed; `growth` can make them rise per purchase), the CPS and activity-bar windows, and the full upgrade pool, including the timed Shield and Overclock effects. Add an upgrade by adding one line to `UPGRADES`. To give a mode its own starting HP, add `startHp` to that mode in `MATCH_MODES`.
 
 To check balance after a change, run the headless simulator:
 
