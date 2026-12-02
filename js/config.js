@@ -94,31 +94,33 @@
     OFFERS_PER_TIER: 3,       // random choices shown per tier (GDD: random within tier)
   };
 
+  // Auto-clickers are tuned to 50% of the matching click upgrade at 8 clicks/sec
+  // (Bronze +3/click → 12/s, Silver +10/click → 40/s; Gold = 2× Silver, matching its 2× price).
   // kind: 'stat' = permanent stat change, 'active' = held ability (goes into a slot, fired later)
   const UPGRADES = [
     // ---------- BRONZE ----------
     { id: 'fists',     tier: 'bronze', icon: '👊', name: 'Sharpened Fists', desc: '+3 attack per click',      kind: 'stat', mod: { atk: 3 } },
     { id: 'patchkit',  tier: 'bronze', icon: '🩹', name: 'Patch Kit',       desc: '+3 repair per click',      kind: 'stat', mod: { rep: 3 } },
     { id: 'pickaxe',   tier: 'bronze', icon: '⛏️', name: 'Better Pickaxe',  desc: '+3 resources per click',    kind: 'stat', mod: { gat: 3 } },
-    { id: 'minidrill', tier: 'bronze', icon: '🔩', name: 'Mini Drill',      desc: 'Auto: +5 resources / sec',  kind: 'stat', mod: { autoGat: 5 } },
-    { id: 'minilaser', tier: 'bronze', icon: '⚠️', name: 'Mini Laser',      desc: 'Auto: 5 damage / sec',  kind: 'stat', mod: { autoAtk: 5 } },
-    { id: 'autorepair', tier: 'bronze', icon: '🔧', name: 'Auto Repair',      desc: 'Auto: 5 repair / sec',  kind: 'stat', mod: { autoRep: 5 } },
+    { id: 'minidrill', tier: 'bronze', icon: '🔩', name: 'Mini Drill',      desc: 'Auto: +12 resources / sec',  kind: 'stat', mod: { autoGat: 12 } },
+    { id: 'minilaser', tier: 'bronze', icon: '⚠️', name: 'Mini Laser',      desc: 'Auto: 12 damage / sec',  kind: 'stat', mod: { autoAtk: 12 } },
+    { id: 'autorepair', tier: 'bronze', icon: '🔧', name: 'Auto Repair',      desc: 'Auto: 12 repair / sec',  kind: 'stat', mod: { autoRep: 12 } },
     { id: 'plating',   tier: 'bronze', icon: '🛡️', name: 'Scrap Plating',   desc: '+150 max HP (and heals it)', kind: 'stat', mod: { maxHp: 150 } },
 
     // ---------- SILVER ----------
     { id: 'piston',    tier: 'silver', icon: '🥊', name: 'Piston Punch',    desc: '+10 attack per click',      kind: 'stat', mod: { atk: 10 } },
     { id: 'welder',    tier: 'silver', icon: '🔥', name: 'Arc Welder',      desc: '+10 repair per click',      kind: 'stat', mod: { rep: 10 } },
     { id: 'excavator', tier: 'silver', icon: '🚜', name: 'Excavator Arm',   desc: '+10 resources per click',   kind: 'stat', mod: { gat: 10 } },
-    { id: 'turret',    tier: 'silver', icon: '🔫', name: 'Auto-Turret',     desc: 'Auto: 15 damage / sec',     kind: 'stat', mod: { autoAtk: 15 } },
-    { id: 'drone',     tier: 'silver', icon: '🛸', name: 'Repair Drone',    desc: 'Auto: 15 repair / sec',     kind: 'stat', mod: { autoRep: 15 } },
-    { id: 'rig',       tier: 'silver', icon: '🏭', name: 'Mining Rig',      desc: 'Auto: +15 resources / sec', kind: 'stat', mod: { autoGat: 15 } },
+    { id: 'turret',    tier: 'silver', icon: '🔫', name: 'Auto-Turret',     desc: 'Auto: 40 damage / sec',     kind: 'stat', mod: { autoAtk: 40 } },
+    { id: 'drone',     tier: 'silver', icon: '🛸', name: 'Repair Drone',    desc: 'Auto: 40 repair / sec',     kind: 'stat', mod: { autoRep: 40 } },
+    { id: 'rig',       tier: 'silver', icon: '🏭', name: 'Mining Rig',      desc: 'Auto: +40 resources / sec', kind: 'stat', mod: { autoGat: 40 } },
 
     // ---------- GOLD ----------
     { id: 'overdrive', tier: 'gold', icon: '⚡', name: 'Overdrive Core',   desc: 'Attack clicks ×1.5 (stacks)', kind: 'stat', mod: { atkMult: 0.5 } },
     { id: 'matrix',    tier: 'gold', icon: '🎯', name: 'Targeting Matrix', desc: 'Crit zones 25% bigger, last 1s longer', kind: 'stat', mod: { zone: 1 } },
-    { id: 'laser',     tier: 'gold', icon: '🛰️', name: 'Orbital Laser',    desc: 'Auto: 50 damage / sec',      kind: 'stat', mod: { autoAtk: 50 } },
-    { id: 'nanos',     tier: 'gold', icon: '🧬', name: 'Nano Swarm',       desc: 'Auto: 50 repair / sec',      kind: 'stat', mod: { autoRep: 50 } },
-    { id: 'terraform',     tier: 'gold', icon: '🪐', name: 'Terraforming',       desc: 'Auto: +50 resources / sec',      kind: 'stat', mod: { autoGat: 50 } },
+    { id: 'laser',     tier: 'gold', icon: '🛰️', name: 'Orbital Laser',    desc: 'Auto: 80 damage / sec',      kind: 'stat', mod: { autoAtk: 80 } },
+    { id: 'nanos',     tier: 'gold', icon: '🧬', name: 'Nano Swarm',       desc: 'Auto: 80 repair / sec',      kind: 'stat', mod: { autoRep: 80 } },
+    { id: 'terraform',     tier: 'gold', icon: '🪐', name: 'Terraforming',       desc: 'Auto: +80 resources / sec',      kind: 'stat', mod: { autoGat: 80 } },
     { id: 'shield',    tier: 'gold', icon: '🔰', name: 'Energy Shield',    desc: 'Ability · 10s: block 80% of damage', kind: 'active', effect: 'shield', duration: 10 },
     { id: 'overclock', tier: 'gold', icon: '🌀', name: 'Overclock',        desc: 'Ability · 3s: your clicks ×2', kind: 'active', effect: 'overclock', duration: 3 },
     { id: 'emp',       tier: 'gold', icon: '📡', name: 'EMP Blast',        desc: "Ability · 6s: enemy auto-clickers offline", kind: 'active', effect: 'emp', duration: 6, target: 'enemy' },
