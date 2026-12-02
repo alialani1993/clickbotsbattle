@@ -703,5 +703,11 @@ body.spectating .crit-zone { opacity: .6; }
 .ml-tile:hover { background-color: rgba(60, 242, 255, .1); box-shadow: 0 0 18px rgba(60, 242, 255, .35); }
 .ml-tile span { font-size: 34px; } .ml-tile b { font: 700 16px var(--font); letter-spacing: 2px; text-transform: uppercase; color: var(--me); }
 .ml-tile small { color: var(--muted); font-size: 11px; text-align: center; }
-.ml-back { background: none; border: 0; color: var(--muted); font: 700 12px var(--font); letter-spacing: 2px; text-transform: uppercase; cursor: pointer; padding: 0; margin-top: 10px; }
+.ml-back { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 7px 16px 7px 10px; cursor: pointer;
+  background: rgba(255, 61, 94, .1); border: 1px solid var(--op); color: var(--op);
+  font: 700 13px var(--font); letter-spacing: 2px; text-transform: uppercase; transition: background .15s, box-shadow .15s; }
+.ml-back-arrow { width: 12px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: square; transition: transform .15s; }
+.ml-back:hover { background: rgba(255, 61, 94, .2); box-shadow: 0 0 14px rgba(255, 61, 94, .45); }
+.ml-back:hover .ml-back-arrow { transform: translateX(-3px); }
+.ml-back:active { transform: translateY(1px); }
 .ml-title { font-size: 18px; letter-spacing: 3px; color: var(--me); margin: 8px 0 0; }

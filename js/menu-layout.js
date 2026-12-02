@@ -25,7 +25,7 @@
         <button type="button" class="ml-tile" data-go="cpu"><span>🤖</span><b>vs CPU</b><small>Practice against the computer</small></button>
         <button type="button" class="ml-tile" data-go="online"><span>🌐</span><b>Online</b><small>Host, join or spectate</small></button>`);
       home.append(p.name, tiles, p.help);
-      const back = () => { const b = h('button', 'ml-back', '‹ Back'); b.type = 'button'; b.onclick = () => go('home'); return b; };
+      const back = () => { const b = h('button', 'ml-back'); b.type = 'button'; b.innerHTML = '<svg class="ml-back-arrow" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg><span>Back</span>'; b.onclick = () => go('home'); return b; };
       const slotCpu = h('div'), slotOn = h('div');
       p.cpu.querySelector('h2').textContent = 'Opponent';
       cpuPane.append(back(), h('h2', 'ml-title', '🤖 vs CPU'), slotCpu, p.cpu);

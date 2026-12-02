@@ -3,6 +3,9 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 47, date: '2026-12-02', changes: [
+      ['visual', 'Back button on the vs CPU and Online screens is now red with a bigger arrow'],
+    ] },
     { build: 46, date: '2026-12-02', changes: [
       ['new', 'Changelog filters: tick which categories to show (New and Balance by default)'],
       ['visual', 'Removed the "Applies to vs CPU…" note from the menu'],
