@@ -613,3 +613,23 @@ body.spectating .crit-zone { opacity: .6; }
   .tv-critmech img { height: 105px; } .tv-abil { gap: 8px; } .tv-slot { width: 52px; height: 52px; font-size: 24px; }
   .tv-abil-list { font-size: 10px; } .tv-read { gap: 10px; } .tv-bars { gap: 8px; } .tv-bars div { grid-template-rows: 70px auto; }
 }
+
+/* ---------- Upgrades reference (menu) ---------- */
+.menu-help { margin-top: 16px; }
+.upg-card { width: min(720px, 100%); text-align: left; }
+.upg-card .tut-title { text-align: center; margin-top: 2px; }
+.upg-modes { margin: 4px 0 8px; }
+.upg-hint { font-size: 12px; color: var(--muted); text-align: center; margin: 0 0 12px; }
+.upg-hint b { color: var(--me); }
+.upg-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.upg-tier { border: 1px solid var(--hudline, var(--line)); background: rgba(3, 14, 22, .7); padding: 8px; min-width: 0; }
+.upg-tier header { display: flex; justify-content: space-between; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 12px; margin-bottom: 6px; }
+.upg-tier.bronze header { color: var(--bronze); } .upg-tier.silver header { color: var(--silver); } .upg-tier.gold header { color: var(--goldt); }
+.upg-price { color: var(--gold); letter-spacing: 0; }
+.upg-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 4px; border-top: 1px solid rgba(60, 242, 255, .08); }
+.upg-ico { font-size: 18px; line-height: 1.2; flex: none; }
+.upg-txt { min-width: 0; font-size: 12px; }
+.upg-txt b { display: inline; color: var(--text); }
+.upg-txt small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+.tag { font-size: 9px; font-weight: 700; letter-spacing: 1px; color: #02141b; background: var(--gold); padding: 0 4px; vertical-align: 1px; }
+@media (max-width: 640px) { .upg-body { grid-template-columns: 1fr; } }

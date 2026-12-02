@@ -120,6 +120,10 @@ Clicking speed depends on how far the mouse travels between targets (Fitts's law
 
 New players get a 7-slide **tutorial** (`js/tutorial.js`) the first time they open the game. It covers the goal, the three click targets, the shared shop, armor plates and crit zones, held abilities, reading your opponent, and match types. It's illustrated with the game's own art. Reopen it anytime with **📖 How to play** on the menu. Navigate with Next/Back, the dots, ← → keys or swiping; Esc or Skip closes it. It doesn't pop up for people arriving on an invite or watch link, or when the URL has `?notut`. To show it again on a device, clear `cb_tutorial_seen` from localStorage. Edit the `SLIDES` list to change the text.
 
+## Upgrades reference
+
+**🛠 Upgrades** on the menu lists every upgrade by tier with its effect and price. Tabs switch between Blitz, Standard and Marathon, since values and prices scale per mode. Everything is read from `config.js` (`js/upgrades-list.js`), so the list stays in sync when you change numbers or add upgrades.
+
 ## Spectating
 
 - **Watching:** anyone can watch a live online match. Enter the room code on the menu and press **Spectate**, or open a **watch link** (`…/#watch=ABCDE`). The host's lobby has a **Copy watch link** button.
