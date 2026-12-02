@@ -32,7 +32,7 @@
 
   const ICE_FAIL_MSG = 'Found the room, but your two networks blocked a direct connection. ';
   const iceHint = () => turnServers().length
-    ? 'A TURN relay is configured but did not work — press "Test connection" on the menu on BOTH devices.'
+    ? 'A TURN relay is configured but did not work — check its credentials in config.js.'
     : 'No TURN relay is configured (CONFIG.TURN_SERVERS is empty in the loaded config.js).';
 
   function makeCode() {

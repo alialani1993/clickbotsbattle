@@ -36,13 +36,13 @@
       this.el.querySelector('.upg-modes').innerHTML = Object.entries(modes).map(([id, m]) =>
         `<button type="button" data-mode="${id}" class="${id === mode ? 'on' : ''}"><b>${m.label}</b><small>${Math.floor(m.seconds / 60)}:${String(m.seconds % 60).padStart(2, '0')}</small></button>`).join('');
       this.el.querySelector('.upg-hint').innerHTML =
-        `Values for <b>${modes[mode].label}</b>. Both players share the shop. <span class="tag">ABILITY</span> = held in a slot and fired later.`;
+        `Values for <b>${modes[mode].label}</b>. Both players share the shop. <span class="upg-tag">ABILITY</span> = held in a slot and fired later.`;
       this.el.querySelector('.upg-body').innerHTML = Object.entries(CONFIG.TIERS).map(([tier, t]) => {
         const price = Math.round(t.baseCost * modePrice(mode));
         const rows = UPGRADES.filter(u => u.tier === tier).map(u => {
           const desc = describeUpgrade(u, mode).replace(/^Ability · /, '');
           return `<div class="upg-row"><span class="upg-ico">${u.icon}</span>
-            <span class="upg-txt"><b>${u.name}</b>${u.kind === 'active' ? ' <span class="tag">ABILITY</span>' : ''}<small>${desc}</small></span></div>`;
+            <span class="upg-txt"><b>${u.name}</b>${u.kind === 'active' ? ' <span class="upg-tag">ABILITY</span>' : ''}<small>${desc}</small></span></div>`;
         }).join('');
         return `<section class="upg-tier ${tier}"><header><span>${t.label}</span><span class="upg-price">◆ ${price}</span></header>${rows}</section>`;
       }).join('');

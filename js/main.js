@@ -188,31 +188,6 @@
     keepAwake(true);
   }
 
-  // ---------- connection self-test ----------
-  async function runNetTest() {
-    const el = $('netTest');
-    el.hidden = false;
-    el.innerHTML = 'Testing… (up to 8 seconds)';
-    const r = await Net.testIce();
-    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    const line = (ok, label, note) => `<div class="${ok === true ? 'ok' : ok === 'warn' ? 'warn' : 'bad'}">${ok === true ? '✅' : ok === 'warn' ? '⚠️' : '❌'} ${label}${note ? ` <code>${esc(note)}</code>` : ''}</div>`;
-    let html = '';
-    html += line(r.turnCount > 0 ? true : 'bad', `TURN servers in loaded config: ${r.turnCount}`, r.forced ? 'relay-only mode (?relay=1)' : '');
-    if (!r.forced) {
-      html += line(r.host > 0 ? true : 'warn', 'Same-network play');
-      html += line(r.srflx > 0 ? true : 'warn', 'Public address found (STUN)', r.srflx ? '' : 'none');
-    }
-    html += line(r.relay > 0 ? true : 'bad', 'TURN relay reachable and accepted login', r.relayUrls.join(' '));
-    r.errors.slice(0, 4).forEach(e => { html += `<div class="bad"><code>${esc(e)}</code></div>`; });
-    let verdict;
-    if (r.relay > 0) verdict = '<span class="ok">Cross-network play should work on this device. Run this on the other device too.</span>';
-    else if (r.turnCount === 0) verdict = '<span class="bad">This page loaded a config.js with no TURN servers. If you just edited it, GitHub Pages can take a few minutes to update — check the build number below, then reload.</span>';
-    else if (r.errors.some(e => / 401\b/.test(e))) verdict = '<span class="bad">The relay rejected the login (401). Re-copy the username and password (credential) from ExpressTURN.</span>';
-    else verdict = '<span class="bad">Could not get a relay address. Check the urls (host and port) in TURN_SERVERS, or this network blocks the relay\'s ports — try the turns:…:443 URL.</span>';
-    html += `<div class="verdict">${verdict}</div>`;
-    el.innerHTML = html;
-  }
-
   // ---------- desktop fixed-size stage ----------
   function setupStage() {
     const q = new URLSearchParams(location.search).get('stage');
@@ -236,6 +211,7 @@
 
   // ---------- wiring ----------
   function init() {
+    MenuLayout.apply();
     setupStage();
     const slotsQ = +new URLSearchParams(location.search).get('slots');   // testing: ?slots=3
     if (slotsQ >= 1 && slotsQ <= 4) CONFIG.ABILITY_SLOTS = slotsQ;
@@ -273,7 +249,6 @@
     $('joinCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
 
     $('btnLobbyBack').onclick = () => toMenu('');
-    $('btnNetTest').onclick = runNetTest;
     $('btnCopyLink').onclick = async () => {
       try { await navigator.clipboard.writeText(inviteUrl()); setStatus('lobbyStatus', 'Invite link copied!'); }
       catch (_) { setStatus('lobbyStatus', 'Copy this link: ' + inviteUrl()); }

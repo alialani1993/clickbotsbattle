@@ -156,7 +156,6 @@ The join screen and lobby now report which step failed:
 | *Timed out connecting to the host* | The host page froze partway through the handshake. | The host keeps the page in front and the guest tries again. |
 
 ### Checking the relay
-- **Menu → Test connection** shows how many TURN servers the loaded `config.js` has, and whether the relay accepted the login. Run it on both devices.
 - Open the game with **`?relay=1`** (e.g. `https://<you>.github.io/clickbots/?relay=1`) on both devices to force all traffic through the relay. If that connects on the same Wi-Fi, the relay works.
 - In a match, the HUD shows whether you're connected **direct** or **via relay**.
 - The **build number** at the bottom of the menu tells you whether GitHub Pages is serving the latest files.

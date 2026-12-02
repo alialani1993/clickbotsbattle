@@ -3,6 +3,12 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 44, date: '2026-12-02', changes: [
+      ['visual', 'New main menu: pick vs CPU or Online from two big tiles, each opening its own screen'],
+      ['fix', 'Removed the Test connection button'],
+      ['fix', 'Room code field shows its full "ROOM CODE" hint'],
+      ['fix', 'Menu tagline no longer has a gold highlight behind it'],
+    ] },
     { build: 43, date: '2026-12-02', changes: [
       ['new', 'Changelog: this version history, opened from the Changelog button at the bottom of the menu'],
     ] },

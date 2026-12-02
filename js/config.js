@@ -11,7 +11,7 @@
     // TURN relay (ExpressTURN) for online play when two networks can't connect directly
     // (phone on cellular ↔ PC on Wi-Fi, school/work networks). Keep exactly ONE
     // TURN_SERVERS entry: a second one later in this object silently overrides it.
-    // Check it in-game: menu → "Test connection".
+    // To check it works, open the game with ?relay=1 on both devices (forces relay-only traffic).
     TURN_SERVERS: [{
       urls: [
         'turn:free.expressturn.com:3478',                // UDP (fastest)

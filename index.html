@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=43">
+  <link rel="stylesheet" href="css/style.css?v=44">
   <!-- PeerJS: WebRTC data channels for online play (host browser acts as the server) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
@@ -24,7 +24,7 @@
         <input id="nameInput" maxlength="16" placeholder="Player" autocomplete="off">
       </label>
 
-      <div class="menu-block">
+      <div class="menu-block" id="grpMatch">
         <h2>Match length</h2>
         <div class="seg" id="modeSeg" role="radiogroup" aria-label="Match length">
           <button data-mode="blitz" role="radio"><b>Blitz</b><small>1:00</small></button>
@@ -39,7 +39,7 @@
         <p class="hint">Applies to vs CPU and to matches you host.</p>
       </div>
 
-      <div class="menu-block">
+      <div class="menu-block" id="grpCpu">
         <h2>Solo</h2>
         <div class="row">
           <select id="difficulty" aria-label="CPU difficulty">
@@ -52,26 +52,24 @@
         </div>
       </div>
 
-      <div class="menu-block">
+      <div class="menu-block" id="grpOnline">
         <h2>Online 1v1</h2>
-        <div class="row">
+        <div class="row" id="rowHost">
           <button id="btnHost" class="btn">Host match</button>
         </div>
-        <div class="row">
+        <div class="row" id="rowJoin">
           <input id="joinCode" maxlength="5" placeholder="ROOM CODE" autocomplete="off" spellcheck="false">
           <button id="btnJoin" class="btn">Join</button>
           <button id="btnWatch" class="btn ghost">Spectate</button>
         </div>
         <p id="netStatus" class="net-status"></p>
-        <button id="btnNetTest" class="btn ghost small">Test connection</button>
-        <div id="netTest" class="net-test" hidden></div>
       </div>
 
       <div class="row menu-help">
         <button id="btnTutorial" class="btn ghost" type="button">📖 How to play</button>
         <button id="btnUpgrades" class="btn ghost" type="button">🛠 Upgrades</button>
       </div>
-      <p class="build"><button id="btnChangelog" class="cl-btn" type="button" title="See what changed in each build"><span class="cl-btn-ico">📋</span><span>Changelog</span><span class="cl-btn-build">build 43</span><span class="cl-btn-arrow">›</span></button></p>
+      <p class="build"><button id="btnChangelog" class="cl-btn" type="button" title="See what changed in each build"><span class="cl-btn-ico">📋</span><span>Changelog</span><span class="cl-btn-build">build 44</span><span class="cl-btn-arrow">›</span></button></p>
     </div>
   </section>
 
@@ -154,15 +152,16 @@
     </div>
   </section>
 
-  <script src="js/config.js?v=43"></script>
-  <script src="js/server.js?v=43"></script>
-  <script src="js/ai.js?v=43"></script>
-  <script src="js/sfx.js?v=43"></script>
-  <script src="js/net.js?v=43"></script>
-  <script src="js/ui.js?v=43"></script>
-  <script src="js/tutorial.js?v=43"></script>
-  <script src="js/upgrades-list.js?v=43"></script>
-  <script src="js/changelog.js?v=43"></script>
-  <script src="js/main.js?v=43"></script>
+  <script src="js/config.js?v=44"></script>
+  <script src="js/server.js?v=44"></script>
+  <script src="js/ai.js?v=44"></script>
+  <script src="js/sfx.js?v=44"></script>
+  <script src="js/net.js?v=44"></script>
+  <script src="js/ui.js?v=44"></script>
+  <script src="js/tutorial.js?v=44"></script>
+  <script src="js/upgrades-list.js?v=44"></script>
+  <script src="js/changelog.js?v=44"></script>
+  <script src="js/menu-layout.js?v=44"></script>
+  <script src="js/main.js?v=44"></script>
 </body>
 </html>
