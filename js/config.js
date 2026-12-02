@@ -91,6 +91,11 @@
       silver: { label: 'Silver', baseCost: 50,  growth: 1 },
       gold:   { label: 'Gold',   baseCost: 100, growth: 1 },
     },
+    // Store-wide cooldown after each purchase (anti-spam). Cooldown upgrades subtract fixed seconds.
+    SHOP_COOLDOWN: 3,         // seconds after any purchase before you can buy again
+    SHOP_COOLDOWN_MIN: 0.5,   // floor, however many cooldown upgrades you stack
+    GIFT_EVERY: 10,           // Supply Crate / Supply Drop: seconds between free upgrades (per stack)
+
     OFFERS_PER_TIER: 3,       // random choices shown per tier (GDD: random within tier)
   };
 
@@ -105,6 +110,7 @@
     { id: 'minidrill', tier: 'bronze', icon: '🔩', name: 'Mini Drill',      desc: 'Auto: +12 resources / sec',  kind: 'stat', mod: { autoGat: 12 } },
     { id: 'minilaser', tier: 'bronze', icon: '⚠️', name: 'Mini Laser',      desc: 'Auto: 12 damage / sec',  kind: 'stat', mod: { autoAtk: 12 } },
     { id: 'autorepair', tier: 'bronze', icon: '🔧', name: 'Auto Repair',      desc: 'Auto: 12 repair / sec',  kind: 'stat', mod: { autoRep: 12 } },
+    { id: 'checkout',  tier: 'bronze', icon: '🛒', name: 'Quick Checkout',  desc: 'Shop cooldown −0.5s',      kind: 'stat', mod: { shopCd: 0.5 } },
     { id: 'plating',   tier: 'bronze', icon: '🛡️', name: 'Scrap Plating',   desc: '+150 max HP (and heals it)', kind: 'stat', mod: { maxHp: 150 } },
 
     // ---------- SILVER ----------
@@ -116,6 +122,9 @@
     { id: 'rig',       tier: 'silver', icon: '🏭', name: 'Mining Rig',      desc: 'Auto: +40 resources / sec', kind: 'stat', mod: { autoGat: 40 } },
 
     // ---------- GOLD ----------
+    { id: 'logistics', tier: 'silver', icon: '⏱️', name: 'Express Logistics', desc: 'Shop cooldown −1s',      kind: 'stat', mod: { shopCd: 1 } },
+    { id: 'crate',     tier: 'silver', icon: '📦', name: 'Supply Crate',    desc: 'Free random Bronze upgrade every 10s', kind: 'stat', mod: { gift: 1 }, giftTier: 'bronze' },
+    { id: 'airdrop',   tier: 'gold', icon: '🎁', name: 'Supply Drop',      desc: 'Free random Silver upgrade every 10s', kind: 'stat', mod: { gift: 1 }, giftTier: 'silver' },
     { id: 'overdrive', tier: 'gold', icon: '⚡', name: 'Overdrive Core',   desc: 'Attack clicks ×1.5 (stacks)', kind: 'stat', mod: { atkMult: 0.5 } },
     { id: 'matrix',    tier: 'gold', icon: '🎯', name: 'Targeting Matrix', desc: 'Crit zones 25% bigger, last 1s longer', kind: 'stat', mod: { zone: 1 } },
     { id: 'laser',     tier: 'gold', icon: '🛰️', name: 'Orbital Laser',    desc: 'Auto: 80 damage / sec',      kind: 'stat', mod: { autoAtk: 80 } },
@@ -131,7 +140,7 @@
   // ---- per-mode power scaling (shared by server + UI so cards always match the game) ----
   const modePower = mode => (CONFIG.MATCH_MODES[mode] && CONFIG.MATCH_MODES[mode].powerMult) || 1;
   const modePrice = mode => (CONFIG.MATCH_MODES[mode] && CONFIG.MATCH_MODES[mode].priceMult) || 1;
-  const UNSCALED = ['crit', 'zone'];   // flat effects; abilities keep their durations
+  const UNSCALED = ['crit', 'zone', 'shopCd', 'gift'];   // flat effects; abilities keep their durations
   function scaledMod(u, mode) {
     const k = modePower(mode), out = {};
     for (const [key, v] of Object.entries(u.mod || {})) out[key] = UNSCALED.includes(key) ? v : v * k;

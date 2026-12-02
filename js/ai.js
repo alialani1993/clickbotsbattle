@@ -176,12 +176,22 @@
         else if (k === 'gat') rate += v * r.gatCps * hpPerRes * 0.5;      // income → future upgrades
         else if (k === 'autoGat') rate += v * hpPerRes * 0.5;
         else if (k === 'maxHp') once += v * (r.incoming > 0 ? 1 : 0.5);
+        else if (k === 'shopCd') {          // only worth it when income outpaces the cooldown
+          const cd = me.shopCdMax || CONFIG.SHOP_COOLDOWN, cheapest = Math.min(...Object.values(me.costs));
+          const buysPerSecNeeded = r.income / Math.max(1, cheapest);
+          if (buysPerSecNeeded * cd > 1) rate += r.income * hpPerRes * (Math.min(v, cd - CONFIG.SHOP_COOLDOWN_MIN) / cd) * 0.5;
+        }
+        else if (k === 'gift') {            // one card of u.giftTier every GIFT_EVERY seconds
+          const card = me.costs[u.giftTier] || CONFIG.TIERS[u.giftTier].baseCost;
+          const drops = Math.floor(live / CONFIG.GIFT_EVERY);
+          once += drops * card * hpPerRes * 0.8;
+        }
       }
       return rate * live + once;
     }
 
     tryBuy(s, me, op) {
-      if (s.timeLeft < 6) return false;
+      if (s.timeLeft < 6 || me.shopCdLeft > 0) return false;     // shop cooling down
       const r = this.rates(s, me, op);
       const H = this.horizon(s, me, op, r);
       me.atkMult0 = 1;

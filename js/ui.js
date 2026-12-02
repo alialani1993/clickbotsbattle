@@ -331,6 +331,7 @@
       if (p.effects.shield > 0) tags.push(`🔰 ${Math.ceil(p.effects.shield)}s`);
       if (p.effects.overclock > 0) tags.push(`🌀 ${Math.ceil(p.effects.overclock)}s`);
       if (p.effects.emp > 0) tags.push(`📡 autos off ${Math.ceil(p.effects.emp)}s`);
+      if (p.giftNext > 0) tags.push(`🎁 ${Math.ceil(p.giftNext)}s`);
       el.classList.toggle('emped', p.effects.emp > 0);
       const tagEl = el.querySelector('.effect-tags');
       const k = tags.join('|');
@@ -356,11 +357,15 @@
           </div>`).join('');
       }
       const full = me.abilities.length >= CONFIG.ABILITY_SLOTS;
+      const cooling = active && me.shopCdLeft > 0;              // store-wide purchase cooldown
+      this.el.shop.classList.toggle('cooling', cooling);
+      this.el.shop.style.setProperty('--cd', cooling ? (me.shopCdLeft / (me.shopCdMax || 1)).toFixed(3) : 0);
+      this.el.shop.dataset.cd = cooling ? `SHOP COOLDOWN ${me.shopCdLeft.toFixed(1)}s` : '';
       this.el.shop.querySelectorAll('.card').forEach(c => {
         const isActive = UPGRADE_BY_ID[c.dataset.id].kind === 'active';
         c.classList.toggle('active-card', isActive);
         c.classList.toggle('slots-full', isActive && full);
-        c.disabled = !active || me.res < +c.dataset.cost || (isActive && full);
+        c.disabled = !active || cooling || me.res < +c.dataset.cost || (isActive && full);
       });
     },
 
@@ -413,6 +418,12 @@
         if (ev.pid !== myId) SFX.gain(); else SFX.hurt();
       } else if (ev.k === 'zone' && ev.pid === myId) {
         SFX.tick();
+      } else if (ev.k === 'gift') {          // Supply Drop delivered a free Bronze upgrade
+        const u = UPGRADE_BY_ID[ev.id];
+        this.float(botOf(ev.pid), `🎁 ${u.icon} ${u.name}`, 'buy');
+        if (ev.pid === myId) SFX.buy();
+      } else if (ev.k === 'cooldown' && ev.pid === myId) {
+        if (!this._cdMsg || performance.now() - this._cdMsg > 800) { this._cdMsg = performance.now(); this.float(this.el.shop, 'Shop cooling down', 'miss'); }
       } else if (ev.k === 'full' && ev.pid === myId) {
         this.float(this.abilMe, 'Ability slots full: use one first', 'miss');
       } else if (ev.k === 'miss' && ev.pid === myId) {

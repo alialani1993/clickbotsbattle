@@ -33,6 +33,9 @@
       // temporary effects: seconds remaining
       effects: { shield: 0, overclock: 0, emp: 0 },
       abilities: [],                   // held ability ids (max CONFIG.ABILITY_SLOTS)
+      shopCd: 0,                       // seconds of cooldown removed by upgrades
+      shopCdLeft: 0,                   // seconds until this player can buy again
+      gifts: [],                       // drop timers { t: seconds to next, tier }, one per Supply Crate/Drop stack
       plates: Array(CONFIG.CRIT_ZONE.plates).fill(true),   // armor plates (true = intact)
       zonePending: 0,                  // plates broken by this player waiting for a zone
       zoneActive: null,                // { id, x, y, r, until } on the enemy bot, or null
@@ -141,10 +144,22 @@
       } else {
         for (const [k, v] of Object.entries(scaledMod(u, this.mode))) {   // per-mode power
           if (k === 'maxHp') { p.maxHp += v; p.hp = Math.min(p.maxHp, p.hp + v); this.restorePlates(p); }
+          else if (k === 'gift') p.gifts.push({ t: CONFIG.GIFT_EVERY, tier: u.giftTier });   // clock starts at purchase
           else p[k] += v;
         }
       }
       p.upgrades[u.id] = (p.upgrades[u.id] || 0) + 1;
+    }
+
+    shopCooldown(p) { return Math.max(CONFIG.SHOP_COOLDOWN_MIN, CONFIG.SHOP_COOLDOWN - p.shopCd); }
+
+    // Supply Crate / Drop: a free random upgrade of the given tier (scaled for this mode).
+    // Never another drop upgrade, so drops can't multiply themselves.
+    giveGift(p, tier) {
+      const pool = UPGRADES.filter(u => u.tier === tier && u.kind === 'stat' && !(u.mod && u.mod.gift));
+      const u = pool[Math.floor(this.rng() * pool.length)];
+      this.applyUpgrade(p, u);
+      this.events.push({ k: 'gift', pid: p.id, id: u.id });
     }
 
     // ---------- inputs ("ServerRPCs") ----------
@@ -195,6 +210,7 @@
         // The client says which upgrade it clicked. If the other player already took
         // that card, the slot now holds something else: reject instead of buying it.
         if (msg.id && msg.id !== id) { this.events.push({ k: 'miss', pid, tier, idx: msg.idx, id: msg.id }); return; }
+        if (p.shopCdLeft > 0) { this.events.push({ k: 'cooldown', pid }); return; }   // store-wide cooldown
         const u = UPGRADE_BY_ID[id];
         if (!u) return;
         if (u.kind === 'active' && p.abilities.length >= CONFIG.ABILITY_SLOTS) { this.events.push({ k: 'full', pid }); return; }
@@ -204,6 +220,7 @@
         p.tierBuys[tier]++;
         this.applyUpgrade(p, u);
         this.rerollSlot(tier, msg.idx, id);
+        p.shopCdLeft = this.shopCooldown(p);
         this.events.push({ k: 'buy', pid, id, tier, idx: msg.idx });
         this.history.buys.push([+this.elapsed.toFixed(1), pid, id]);
       }
@@ -346,6 +363,11 @@
         if (p._acc.gat >= 1) { const a = Math.floor(p._acc.gat); p._acc.gat -= a; p.res += a; p.stats.mined += a; p._autoReport.gain += a; this.record(p, 'res', a, true); }
 
         for (const e of Object.keys(p.effects)) p.effects[e] = Math.max(0, p.effects[e] - dt);
+        p.shopCdLeft = Math.max(0, p.shopCdLeft - dt);
+        for (const g of p.gifts) {
+          g.t -= dt;
+          if (g.t <= 0) { g.t += CONFIG.GIFT_EVERY; this.giveGift(p, g.tier); }
+        }
         if (p.zoneActive && this.elapsed > p.zoneActive.until + 0.3) { p.zoneActive = null; this.nextZone(p); }   // missed it
       }
 
@@ -400,6 +422,8 @@
         autoAtk: p.autoAtk, autoRep: p.autoRep, autoGat: p.autoGat,
         effects: { shield: +p.effects.shield.toFixed(1), overclock: +p.effects.overclock.toFixed(1), emp: +p.effects.emp.toFixed(1) },
         abilities: p.abilities.slice(), zone: p.zone, plates: p.plates.slice(),
+        shopCdLeft: +p.shopCdLeft.toFixed(2), shopCdMax: this.shopCooldown(p),
+        giftNext: p.gifts.length ? +Math.min(...p.gifts.map(g => g.t)).toFixed(1) : 0,
         critZone: {
           pending: p.zonePending,
           active: p.zoneActive && { id: p.zoneActive.id, x: +p.zoneActive.x.toFixed(3), y: +p.zoneActive.y.toFixed(3), r: p.zoneActive.r, left: +Math.max(0, p.zoneActive.until - this.elapsed).toFixed(2) },

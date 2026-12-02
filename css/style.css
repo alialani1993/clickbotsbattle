@@ -633,3 +633,11 @@ body.spectating .crit-zone { opacity: .6; }
 .upg-txt small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
 .tag { font-size: 9px; font-weight: 700; letter-spacing: 1px; color: #02141b; background: var(--gold); padding: 0 4px; vertical-align: 1px; }
 @media (max-width: 640px) { .upg-body { grid-template-columns: 1fr; } }
+
+/* ---------- shop cooldown ---------- */
+.shop { position: relative; }
+.shop.cooling::before { content: attr(data-cd); position: absolute; left: 50%; top: -22px; transform: translateX(-50%); z-index: 3;
+  font: 700 11px var(--font); letter-spacing: 2px; color: var(--gold); background: rgba(2, 9, 15, .9); border: 1px solid rgba(255, 181, 71, .5); padding: 2px 10px; pointer-events: none; }
+.shop.cooling::after { content: ''; position: absolute; left: 0; top: 0; height: 3px; width: calc(var(--cd) * 100%); background: var(--gold);
+  box-shadow: 0 0 10px rgba(255, 181, 71, .7); pointer-events: none; z-index: 3; }
+.shop.cooling .card:disabled { opacity: .3; }
