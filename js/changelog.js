@@ -3,6 +3,9 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 48, date: '2026-12-02', changes: [
+      ['visual', 'Removed the PVP sticker from the title'],
+    ] },
     { build: 47, date: '2026-12-02', changes: [
       ['visual', 'Back button on the vs CPU and Online screens is now red with a bigger arrow'],
     ] },
