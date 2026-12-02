@@ -3,6 +3,11 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 46, date: '2026-12-02', changes: [
+      ['new', 'Changelog filters: tick which categories to show (New and Balance by default)'],
+      ['visual', 'Removed the "Applies to vs CPU…" note from the menu'],
+      ['visual', 'Larger ROOM CODE hint text'],
+    ] },
     { build: 45, date: '2026-12-02', changes: [
       ['new', 'Targeting Matrix reworked: adds a permanent armor plate to the enemy and opens a crit zone right away'],
       ['balance', 'Removed Overdrive Core'],
@@ -129,6 +134,7 @@
   ];
 
   const TAGS = { new: 'NEW', balance: 'BALANCE', fix: 'FIX', visual: 'VISUAL', online: 'ONLINE' };
+  const DEFAULT_SHOWN = ['new', 'balance'];   // player-facing categories; the rest are opt-in
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -148,21 +154,43 @@
           <button class="tut-skip" type="button">Close</button>
           <h2 class="tut-title">Changelog</h2>
           <p class="upg-hint">You're on <b>build ${this.latest}</b>. Newest changes first.</p>
+          <div class="cl-filters" role="group" aria-label="Show categories">${Object.entries(TAGS).map(([k, n]) =>
+            `<label class="cl-filter ${k}"><input type="checkbox" value="${k}"><span>${n}</span></label>`).join('')}</div>
           <div class="cl-wrap"><table class="cl-table">
             <thead><tr><th>Build</th><th>Date</th><th>Changes</th></tr></thead>
             <tbody>${CHANGELOG.map((v, i) => `
               <tr class="${i === 0 ? 'current' : ''}">
                 <td class="cl-build">${v.label || v.build}${i === 0 ? '<span class="cl-now">LATEST</span>' : ''}</td>
                 <td class="cl-date">${fmtDate(v.date)}</td>
-                <td><ul>${v.changes.map(([tag, text]) => `<li><span class="cl-tag ${tag}">${TAGS[tag] || tag}</span>${esc(text)}</li>`).join('')}</ul></td>
+                <td><ul>${v.changes.map(([tag, text]) => `<li data-tag="${tag}"><span class="cl-tag ${tag}">${TAGS[tag] || tag}</span>${esc(text)}</li>`).join('')}</ul></td>
               </tr>`).join('')}</tbody>
-          </table></div>
+          </table><p class="cl-empty" hidden>No changes in the selected categories.</p></div>
         </div>`;
       document.body.appendChild(el);
       this.el = el;
       el.querySelector('.tut-skip').onclick = () => this.close();
       el.addEventListener('click', e => { if (e.target === el) this.close(); });
+      let shown = DEFAULT_SHOWN;
+      try { const saved = JSON.parse(localStorage.getItem('cb_cl_filter')); if (Array.isArray(saved)) shown = saved; } catch (_) {}
+      el.querySelectorAll('.cl-filter input').forEach(cb => { cb.checked = shown.includes(cb.value); });
+      el.querySelector('.cl-filters').addEventListener('change', () => this.filter());
+      this.filter();
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el.classList.contains('hidden')) this.close(); });
+    },
+
+    // Show only changes whose category box is ticked; hide builds left empty.
+    filter() {
+      const el = this.el;
+      const on = [...el.querySelectorAll('.cl-filter input')].filter(c => c.checked).map(c => c.value);
+      try { localStorage.setItem('cb_cl_filter', JSON.stringify(on)); } catch (_) {}
+      let any = false;
+      el.querySelectorAll('.cl-table tbody tr').forEach(tr => {
+        let n = 0;
+        tr.querySelectorAll('li').forEach(li => { const v = on.includes(li.dataset.tag); li.hidden = !v; if (v) n++; });
+        tr.hidden = !n; if (n) any = true;
+      });
+      el.querySelector('.cl-table').hidden = !any;
+      el.querySelector('.cl-empty').hidden = any;
     },
 
     open() { if (!this.el) this.build(); this.el.classList.remove('hidden'); this.el.querySelector('.cl-wrap').scrollTop = 0; },
