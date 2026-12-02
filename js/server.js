@@ -335,12 +335,11 @@
 
       for (const pid of PIDS) {
         const p = this.players[pid], o = this.players[other(pid)];
-        const oc = p.effects.overclock > 0 ? CONFIG.OVERCLOCK_MULT : 1;
-        const on = p.effects.emp > 0 ? 0 : 1;          // EMP: auto-clickers offline
+        const on = p.effects.emp > 0 ? 0 : 1;          // EMP: auto-clickers offline (Overclock doesn't boost autos)
 
-        p._acc.atk += p.autoAtk * oc * on * dt;
-        p._acc.rep += p.autoRep * oc * on * dt;
-        p._acc.gat += p.autoGat * oc * on * dt;
+        p._acc.atk += p.autoAtk * on * dt;
+        p._acc.rep += p.autoRep * on * dt;
+        p._acc.gat += p.autoGat * on * dt;
 
         if (p._acc.atk >= 1) { const a = Math.floor(p._acc.atk); p._acc.atk -= a; const d = this.damage(o, a, p); p.stats.dmg += d; p._autoReport.dmg += d; this.record(p, 'dmg', d, true); }
         if (p._acc.rep >= 1) { const a = Math.floor(p._acc.rep); p._acc.rep -= a; const h = this.heal(p, a); p.stats.healed += h; p._autoReport.heal += h; this.record(p, 'rep', h, true); }

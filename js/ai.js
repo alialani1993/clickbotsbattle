@@ -108,7 +108,7 @@
       const want = me.abilities.findIndex(id => {
         if (id === 'shield') return me.effects.shield <= 0 &&
           (op.effects.overclock > 0 || incoming > Math.max(6, myRep * 1.5) || (me.hp < me.maxHp * 0.45 && incoming > 2));
-        if (id === 'overclock') return me.effects.overclock <= 0 && op.effects.shield <= 0 && (myDps > 6 || s.timeLeft < 20);
+        if (id === 'overclock') return me.effects.overclock <= 0 && op.effects.shield <= 0 && (me.atk * this.d.cps > 15 || s.timeLeft < 20);
         if (id === 'emp') return op.effects.emp <= 0 && (op.autoAtk + op.autoRep + op.autoGat * 0.3) >= 4;
         return false;
       });
@@ -156,7 +156,7 @@
         const dur = Math.min(u.duration, live), TIMING_BONUS = 2.5;
         const spike = Math.max(r.incoming, op.atk * this.d.cps * 0.5 + op.autoAtk, 4);
         if (u.effect === 'shield') return dur * spike * CONFIG.SHIELD_REDUCTION * TIMING_BONUS;
-        if (u.effect === 'overclock') return dur * (r.myDps + r.myRep * 0.5 + r.income * hpPerRes * 0.5) * TIMING_BONUS;
+        if (u.effect === 'overclock') return dur * (r.clickDps + r.repCps * me.rep * 0.5 + r.gatCps * me.gat * hpPerRes * 0.5) * TIMING_BONUS;
         if (u.effect === 'emp') return dur * (op.autoAtk + Math.min(op.autoRep, r.myDps) + op.autoGat * hpPerRes * 0.5) * TIMING_BONUS;
         return 0;
       }

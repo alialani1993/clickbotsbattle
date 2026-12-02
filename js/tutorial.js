@@ -46,7 +46,7 @@
       title: 'Save abilities',
       art: () => `<div class="tv tv-abil">
           <div class="tv-slot shield">🔰<kbd>1</kbd></div><div class="tv-slot overclock">🌀<kbd>2</kbd></div>
-          <div class="tv-abil-list"><span>🔰 <b>Shield</b>: block 80% of damage</span><span>🌀 <b>Overclock</b>: everything ×2</span><span>📡 <b>EMP</b>: enemy autos offline</span></div></div>`,
+          <div class="tv-abil-list"><span>🔰 <b>Shield</b>: block 80% of damage</span><span>🌀 <b>Overclock</b>: 3s of double clicks</span><span>📡 <b>EMP</b>: enemy autos offline</span></div></div>`,
       body: `Gold <b>abilities</b> don't fire when bought; they go into your <b>2 ability slots</b> under your mech.
              Fire them at the right moment (button or keys <b>1</b>/<b>2</b>), like a Shield when the enemy Overclocks.
              With both slots full, use one before buying another.`,

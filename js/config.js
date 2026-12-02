@@ -68,7 +68,7 @@
     // comes back once its whole chunk is repaired (no farming one divider).
     // Targeting Matrix (per stack): zones `matrixGrow` bigger and `matrixLife` seconds longer.
     CRIT_ZONE: { plates: 5, radius: 0.15, life: 2.5, matrixGrow: 0.25, matrixLife: 1 },
-    OVERCLOCK_MULT: 2,
+    OVERCLOCK_MULT: 2,        // Overclock doubles manual clicks only (auto-clickers unaffected)
 
     // CPU opponent difficulty.
     //   cps      — clicks per second (the main difficulty knob; humans average ~5–8, fast players 10+)
@@ -120,7 +120,7 @@
     { id: 'nanos',     tier: 'gold', icon: '🧬', name: 'Nano Swarm',       desc: 'Auto: 50 repair / sec',      kind: 'stat', mod: { autoRep: 50 } },
     { id: 'terraform',     tier: 'gold', icon: '🪐', name: 'Terraforming',       desc: 'Auto: +50 resources / sec',      kind: 'stat', mod: { autoGat: 50 } },
     { id: 'shield',    tier: 'gold', icon: '🔰', name: 'Energy Shield',    desc: 'Ability · 10s: block 80% of damage', kind: 'active', effect: 'shield', duration: 10 },
-    { id: 'overclock', tier: 'gold', icon: '🌀', name: 'Overclock',        desc: 'Ability · 10s: all clicks & autos ×2', kind: 'active', effect: 'overclock', duration: 10 },
+    { id: 'overclock', tier: 'gold', icon: '🌀', name: 'Overclock',        desc: 'Ability · 3s: your clicks ×2', kind: 'active', effect: 'overclock', duration: 3 },
     { id: 'emp',       tier: 'gold', icon: '📡', name: 'EMP Blast',        desc: "Ability · 6s: enemy auto-clickers offline", kind: 'active', effect: 'emp', duration: 6, target: 'enemy' },
   ];
 
