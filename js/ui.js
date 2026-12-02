@@ -2,7 +2,7 @@
  * Pure view: takes server snapshots and draws them. Inputs are forwarded
  * through ui.onAction(msg); the UI never changes game state itself. */
 (function (root) {
-  const { CONFIG, UPGRADE_BY_ID, describeUpgrade } = root;
+  const { CONFIG, UPGRADE_BY_ID, describeUpgrade, fmt1 } = root;
   const $ = id => document.getElementById(id);
 
   // ---------- art ----------
@@ -180,7 +180,7 @@
         const set = (d, m, a) => {
           d.m.style.setProperty('--p', (m / scale * 100) + '%');
           d.a.style.setProperty('--p', (a / scale * 100) + '%');
-          const t = m + a, txt = t >= 10 ? Math.round(t) : t.toFixed(1);
+          const t = m + a, txt = fmt1(t);
           if (d.v.textContent !== txt) d.v.textContent = txt;
         };
         set(this.act[k].me, mm, ma);
@@ -293,17 +293,17 @@
       const pct = Math.max(0, p.hp / p.maxHp * 100);
       $(side + 'HpFill').style.width = pct + '%';
       $(side + 'HpGhost').style.width = pct + '%';
-      $(side + 'HpText').textContent = `${p.hp.toLocaleString('en-US')} / ${p.maxHp.toLocaleString('en-US')}`;
+      $(side + 'HpText').textContent = `${fmt1(p.hp)} / ${fmt1(p.maxHp)}`;
     },
 
     statsLine(el, p) {
       const key = [p.atk, p.rep, p.gat, p.autoAtk, p.autoRep, p.autoGat].join();
       if (el._k === key) return; el._k = key;
       const autos = [];
-      if (p.autoAtk) autos.push(`⚔️${p.autoAtk}/s`);
-      if (p.autoRep) autos.push(`🛠️${p.autoRep}/s`);
-      if (p.autoGat) autos.push(`◆${p.autoGat}/s`);
-      el.innerHTML = `ATK <b>${p.atk}</b> · REP <b>${p.rep}</b> · MINE <b>${p.gat}</b>`
+      if (p.autoAtk) autos.push(`⚔️${fmt1(p.autoAtk)}/s`);
+      if (p.autoRep) autos.push(`🛠️${fmt1(p.autoRep)}/s`);
+      if (p.autoGat) autos.push(`◆${fmt1(p.autoGat)}/s`);
+      el.innerHTML = `ATK <b>${fmt1(p.atk)}</b> · REP <b>${fmt1(p.rep)}</b> · MINE <b>${fmt1(p.gat)}</b>`
         + (autos.length ? `<br>🤖 ${autos.join(' ')}` : '');
     },
 

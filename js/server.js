@@ -10,7 +10,7 @@
  * for automated balance tests.
  */
 (function (root) {
-  const { CONFIG, UPGRADES, UPGRADE_BY_ID, scaledMod, modePrice, zoneSpec } =
+  const { CONFIG, UPGRADES, UPGRADE_BY_ID, scaledMod, modePrice, zoneSpec, round1 } =
     (typeof module !== 'undefined' && module.exports) ? require('./config.js') : root;
 
   const PIDS = ['p1', 'p2'];
@@ -417,9 +417,9 @@
     snapshot() {
       const pub = p => ({
         id: p.id, name: p.name,
-        hp: Math.round(p.hp), maxHp: p.maxHp, res: Math.floor(p.res),
-        atk: +(p.atk * p.atkMult).toFixed(1), rep: p.rep, gat: p.gat, crit: p.crit,
-        autoAtk: p.autoAtk, autoRep: p.autoRep, autoGat: p.autoGat,
+        hp: Math.round(p.hp), maxHp: Math.round(p.maxHp), res: Math.floor(p.res),
+        atk: round1(p.atk * p.atkMult), rep: round1(p.rep), gat: round1(p.gat), crit: p.crit,
+        autoAtk: round1(p.autoAtk), autoRep: round1(p.autoRep), autoGat: round1(p.autoGat),
         effects: { shield: +p.effects.shield.toFixed(1), overclock: +p.effects.overclock.toFixed(1), emp: +p.effects.emp.toFixed(1) },
         abilities: p.abilities.slice(), zone: p.zone, plates: p.plates.slice(),
         shopCdLeft: +p.shopCdLeft.toFixed(2), shopCdMax: this.shopCooldown(p),

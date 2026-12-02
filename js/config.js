@@ -146,7 +146,11 @@
     for (const [key, v] of Object.entries(u.mod || {})) out[key] = UNSCALED.includes(key) ? v : v * k;
     return out;
   }
-  const fmtNum = v => String(+(+v).toFixed(v < 10 ? 1 : 0));
+  // Every number shown on screen goes through this: at most 1 decimal, no float noise
+  // (13.000000001 → "13", 4.70001 → "4.7", 1050.25 → "1,050.3").
+  const fmt1 = v => (Math.round((+v || 0) * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 });
+  const round1 = v => Math.round((+v || 0) * 10) / 10;
+  const fmtNum = fmt1;
   // Rewrites the number in a card's description to the scaled value, e.g. "+10 attack" → "+4.7 attack".
   function describeUpgrade(u, mode) {
     if (u.kind !== 'stat' || modePower(mode) === 1) return u.desc;
@@ -162,7 +166,7 @@
     life: CONFIG.CRIT_ZONE.life + CONFIG.CRIT_ZONE.matrixLife * matrix,
   });
 
-  const api = { CONFIG, UPGRADES, UPGRADE_BY_ID, scaledMod, describeUpgrade, modePrice, modePower, zoneSpec };
+  const api = { CONFIG, UPGRADES, UPGRADE_BY_ID, scaledMod, describeUpgrade, modePrice, modePower, zoneSpec, fmt1, round1 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);
