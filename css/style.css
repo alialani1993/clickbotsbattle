@@ -773,6 +773,6 @@ body.spectating .crit-zone { opacity: .6; }
 [data-theme="hud"] .btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(60, 242, 255, .18) 50%, transparent 70%); transform: translateX(-120%); transition: transform .35s; }
 [data-theme="hud"] .btn:not(:disabled):hover::after, [data-theme="hud"] .btn:focus-visible::after { transform: translateX(120%); }
 [data-theme="hud"] .btn:not(:disabled):hover, [data-theme="hud"] .btn:focus-visible { border-color: var(--me); color: var(--me); box-shadow: 0 0 0 1px var(--me) inset, 0 0 16px rgba(60, 242, 255, .3); }
-[data-theme="hud"] .btn.primary:not(:disabled):hover { color: #02070d; box-shadow: 0 0 20px rgba(60, 242, 255, .55); }
+[data-theme="hud"] .btn.primary:not(:disabled):hover, [data-theme="hud"] .btn.primary:focus-visible { color: #02070d; box-shadow: 0 0 20px rgba(60, 242, 255, .55); }
 [data-theme="hud"] .btn:not(:disabled):active, .ml-tile:active, .ml-back:active, .cl-btn:active, .card:not(:disabled):active { transform: translateY(1px) scale(.985); }
 @media (prefers-reduced-motion: reduce) { [data-theme="hud"] .btn::after { display: none; } }

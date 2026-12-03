@@ -3,6 +3,11 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 51, date: '2026-12-03', changes: [
+      ['fix', 'Hover sound only plays on the key buttons: vs CPU, Online, Host, Join, Play vs CPU and Back'],
+      ['new', 'Crit hits use the crunchy break sound; plate breaks no longer play a sound'],
+      ['fix', 'Blue buttons no longer lose their text when selected with the keyboard or focused (tutorial Next button)'],
+    ] },
     { build: 50, date: '2026-12-03', changes: [
       ['new', 'UI sounds: a crisp tech hover tick, plus click, back, tab, open and close sounds on every button'],
       ['new', 'New game sounds: glassy purchase and ability chimes, a crunchy plate break, a punchy crit and a new countdown'],

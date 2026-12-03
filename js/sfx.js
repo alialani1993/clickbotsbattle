@@ -105,7 +105,8 @@
     tick:  { D: () => bp({ f: 2000, dur: .035, vol: .06 }), Hard: () => bp({ f: 1200, dur: .03, vol: .07 }), Glass: () => fm({ f: 2000, ratio: 2, index: 1, dur: .05, vol: .045 }) },
   };
   // the player's picks from the sound board
-  const PICKS = { hover: 'D', click: 'D', back: 'Hard', tab: 'Hard', open: 'D', close: 'Hard', deny: 'D', buy: 'Glass', ability: 'Glass', plate: 'Crunch', crit: 'Punch', tick: 'Glass' };
+  const PICKS = { hover: 'D', click: 'D', back: 'Hard', tab: 'Hard', open: 'D', close: 'Hard', deny: 'D', buy: 'Glass', ability: 'Glass', crit: 'Crunch', tick: 'Glass' };
+  TAKES.crit.Crunch = TAKES.plate.Crunch;   // crit uses the crunchy break; plate breaks are silent
   const ui = (name) => { const set = TAKES[name]; if (!set || muted) return; const fn = set[PICKS[name]] || Object.values(set)[0]; try { fn(); } catch (e) {} };
 
   // throttle so 20 clicks/sec doesn't turn into noise
@@ -128,7 +129,6 @@
     buy()       { ui('buy'); },
     tick()      { ui('tick'); },
     ability()   { ui('ability'); },
-    plate()     { throttled('plate', 80, () => ui('plate')); },
     deny()      { throttled('deny', 250, () => ui('deny')); },
     go()        { tone({ f: 660, f2: 1320, dur: 0.25, vol: 0.06, type: 'square' }); },
     win()       { [523, 659, 784, 1046, 1318].forEach((f, i) => tone({ f, dur: 0.14, vol: 0.06, type: 'triangle', delay: i * 0.09 })); },

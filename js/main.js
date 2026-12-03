@@ -213,12 +213,13 @@
   // UI sounds for every button: hover tick, plus a click / back / tab / open / close sound by role.
   // In a match, the game's own sounds take over (actions, shop and abilities play their own).
   function uiSounds() {
-    const HOVER = 'button:not(:disabled), .ml-tile, .cl-filter, a.linkbtn';
+    // hover tick only on the important buttons: the two mode tiles, the play buttons, and Back
+    const HOVER = '.ml-tile, #btnCpu, #btnHost, #btnJoin, .ml-back, .tut-back';
     const inMatch = () => document.getElementById('game').classList.contains('active') && !document.querySelector('#overlay:not(.hidden) .btn');
     let lastEl = null;
     document.addEventListener('pointerover', e => {
       if (e.pointerType === 'touch') return;
-      const el = e.target.closest(HOVER); if (!el || el === lastEl) return; lastEl = el;
+      const el = e.target.closest(HOVER); if (!el || el.disabled || el === lastEl) return; lastEl = el;
       if (!inMatch()) SFX.ui('hover');
     });
     document.addEventListener('pointerout', e => { if (lastEl && !lastEl.contains(e.relatedTarget)) lastEl = null; });

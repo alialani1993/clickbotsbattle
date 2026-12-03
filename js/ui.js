@@ -422,7 +422,6 @@
         const tgt = botOf(ev.pid);
         this.sparks(tgt, 8, '#9aa6c8');
         this.float(tgt, 'PLATE BROKEN', 'plate');
-        SFX.plate();
       } else if (ev.k === 'zone' && ev.pid === myId) {
         SFX.tick();
       } else if (ev.k === 'gift') {          // Supply Drop delivered a free Bronze upgrade
