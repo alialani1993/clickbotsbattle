@@ -210,7 +210,36 @@
   }
 
   // ---------- wiring ----------
+  // UI sounds for every button: hover tick, plus a click / back / tab / open / close sound by role.
+  // In a match, the game's own sounds take over (actions, shop and abilities play their own).
+  function uiSounds() {
+    const HOVER = 'button:not(:disabled), .ml-tile, .cl-filter, a.linkbtn';
+    const inMatch = () => document.getElementById('game').classList.contains('active') && !document.querySelector('#overlay:not(.hidden) .btn');
+    let lastEl = null;
+    document.addEventListener('pointerover', e => {
+      if (e.pointerType === 'touch') return;
+      const el = e.target.closest(HOVER); if (!el || el === lastEl) return; lastEl = el;
+      if (!inMatch()) SFX.ui('hover');
+    });
+    document.addEventListener('pointerout', e => { if (lastEl && !lastEl.contains(e.relatedTarget)) lastEl = null; });
+    const role = el => {
+      if (el.matches('.card, .abil-slot, #btnMute, .act, .bot, #node')) return null;          // game sounds handle these
+      if (el.matches('.ml-back, .tut-back')) return 'back';
+      if (el.matches('.tut-skip')) return 'close';
+      if (el.matches('#btnTutorial, #btnUpgrades, #btnChangelog')) return 'open';
+      if (el.closest('.seg, .ml-tabs, #upgList .tabs, [role=tablist]') || el.matches('[data-mode], [role=tab], [role=radio]')) return 'tab';
+      return 'click';
+    };
+    document.addEventListener('click', e => {
+      const el = e.target.closest('button, .ml-tile, a.linkbtn'); if (!el || el.disabled) return;
+      if (inMatch() && !el.matches('.btn')) return;
+      const r = role(el); if (r) { SFX.unlock(); SFX.ui(r); }
+    }, true);
+    document.addEventListener('change', e => { if (e.target.closest('.cl-filter')) SFX.ui('tab'); });
+  }
+
   function init() {
+    uiSounds();
     MenuLayout.apply();
     setupStage();
     const slotsQ = +new URLSearchParams(location.search).get('slots');   // testing: ?slots=3

@@ -3,6 +3,12 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 50, date: '2026-12-03', changes: [
+      ['new', 'UI sounds: a crisp tech hover tick, plus click, back, tab, open and close sounds on every button'],
+      ['new', 'New game sounds: glassy purchase and ability chimes, a crunchy plate break, a punchy crit and a new countdown'],
+      ['new', 'Denied sound when the shop is cooling down, ability slots are full or someone beats you to a card'],
+      ['visual', 'Every button now has a hover effect: a light sweep, a glowing edge and a press-in when clicked'],
+    ] },
     { build: 49, date: '2026-12-02', changes: [
       ['visual', 'New brand: hexagon logo of two facing cursors, Orbitron titles and buttons, new browser-tab icon'],
       ['visual', 'New icons for every upgrade, built from the arrowhead: color = stat, more shapes = stronger, clock = automatic'],

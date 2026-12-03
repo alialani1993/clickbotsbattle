@@ -417,12 +417,12 @@
         const target = u.target === 'enemy' ? (ev.pid === myId ? this.el.opBot : this.el.meBot) : botOf(ev.pid);
         this.float(target, `${u.icon} ${u.name}!`, 'buy');
         restart(target, 'zap', 500);
-        ev.pid === myId ? SFX.go() : SFX.tick();
+        SFX.ability();
       } else if (ev.k === 'plate') {         // armor plate broke on ev.pid's bot
         const tgt = botOf(ev.pid);
         this.sparks(tgt, 8, '#9aa6c8');
         this.float(tgt, 'PLATE BROKEN', 'plate');
-        if (ev.pid !== myId) SFX.gain(); else SFX.hurt();
+        SFX.plate();
       } else if (ev.k === 'zone' && ev.pid === myId) {
         SFX.tick();
       } else if (ev.k === 'gift') {          // Supply Drop delivered a free Bronze upgrade
@@ -430,13 +430,13 @@
         this.float(botOf(ev.pid), `${BRAND.upg('crate')} ${u.icon} ${u.name}`, 'buy');
         if (ev.pid === myId) SFX.buy();
       } else if (ev.k === 'cooldown' && ev.pid === myId) {
-        if (!this._cdMsg || performance.now() - this._cdMsg > 800) { this._cdMsg = performance.now(); this.float(this.el.shop, 'Shop cooling down', 'miss'); }
+        if (!this._cdMsg || performance.now() - this._cdMsg > 800) { this._cdMsg = performance.now(); this.float(this.el.shop, 'Shop cooling down', 'miss'); SFX.deny(); }
       } else if (ev.k === 'full' && ev.pid === myId) {
-        this.float(this.abilMe, 'Ability slots full: use one first', 'miss');
+        this.float(this.abilMe, 'Ability slots full: use one first', 'miss'); SFX.deny();
       } else if (ev.k === 'miss' && ev.pid === myId) {
         const u = UPGRADE_BY_ID[ev.id], card = this.card(ev.tier, ev.idx);
         this.float(card || this.el.shop, `Too slow! ${u ? u.icon + ' ' + u.name : ''} was taken`, 'miss');
-        SFX.hurt();
+        SFX.deny();
       }
     },
 
