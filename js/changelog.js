@@ -3,6 +3,14 @@
 (function (root) {
   // tags: new | balance | fix | visual | online
   const CHANGELOG = [
+    { build: 52, date: '2026-12-06', changes: [
+      ['new', 'Controls: a gear button on the menus lets you bind any key to replace clicking (1 and 2 stay reserved for abilities)'],
+      ['new', 'Optional switch to make your bound key buy from the shop too'],
+      ['balance', 'Only left click works now; right click no longer attacks, repairs or gathers'],
+      ['visual', 'Animated background: a warp starfield behind every screen'],
+      ['visual', 'Menus: a blue and a red beam fight over a gold crystal below the menu card'],
+      ['fix', 'Phones: the room code box and Join/Spectate buttons no longer get squeezed on the Online screen'],
+    ] },
     { build: 51, date: '2026-12-03', changes: [
       ['fix', 'Hover sound only plays on the key buttons: vs CPU, Online, Host, Join, Play vs CPU and Back'],
       ['new', 'Crit hits use the crunchy break sound; plate breaks no longer play a sound'],

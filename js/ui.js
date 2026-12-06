@@ -129,25 +129,42 @@
       this.el.opBot.appendChild(this.zoneEl);
 
 
-      const bind = (el, a) => el.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        SFX.unlock();
-        restart(el, 'press', 90);
+      // ---- input: ONE "click" input does every action. Default = left mouse button; players can
+      // bind any keyboard key instead (pressed with the pointer over a target). Touch always taps.
+      const act = (el, a, cx, cy) => {
+        SFX.unlock(); restart(el, 'press', 90);
         if (a === 'attack') {            // send where on the enemy bot we clicked (crit zone check)
           const r = el.getBoundingClientRect();
-          this.onAction && this.onAction({ a, x: +((e.clientX - r.left) / r.width).toFixed(3), y: +((e.clientY - r.top) / r.height).toFixed(3) });
+          this.onAction && this.onAction({ a, x: +((cx - r.left) / r.width).toFixed(3), y: +((cy - r.top) / r.height).toFixed(3) });
         } else this.onAction && this.onAction({ a });
-      });
-      bind(this.el.meBot, 'repair');
-      bind(this.el.opBot, 'attack');
-      bind(this.el.node, 'gather');
+      };
+      const buy = card => { if (card && !card.disabled) this.onAction && this.onAction({ a: 'buy', tier: card.dataset.tier, idx: +card.dataset.idx, id: card.dataset.id }); };
+      const TARGETS = [[this.el.meBot, 'repair'], [this.el.opBot, 'attack'], [this.el.node, 'gather']];
+      // a mouse press counts only if it's the left button and no key is bound (touch/pen always count)
+      const mouseOk = e => e.pointerType === 'touch' || e.pointerType === 'pen' || (e.button === 0 && !Input.key);
+      TARGETS.forEach(([el, a]) => el.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (mouseOk(e)) act(el, a, e.clientX, e.clientY);
+      }));
       document.addEventListener('contextmenu', e => { if (e.target.closest('#game')) e.preventDefault(); });
-
       this.el.shop.addEventListener('pointerdown', e => {
         const card = e.target.closest('.card');
         if (!card || card.disabled) return;
         e.preventDefault();
-        this.onAction && this.onAction({ a: 'buy', tier: card.dataset.tier, idx: +card.dataset.idx, id: card.dataset.id });
+        // with a bound key, the mouse still buys unless "use key in the shop too" is on
+        if (e.pointerType === 'touch' || e.pointerType === 'pen' || (e.button === 0 && !(Input.key && Input.shop))) buy(card);
+      });
+      // bound key: acts on whatever the pointer is over
+      let px = -1, py = -1;
+      document.addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
+      document.addEventListener('keydown', e => {
+        if (!Input.key || e.code !== Input.key || e.repeat) return;
+        if (!document.getElementById('game').classList.contains('active') || document.querySelector('.overlay:not(.hidden)')) return;
+        e.preventDefault();
+        const hit = px >= 0 && document.elementFromPoint(px, py); if (!hit) return;
+        const t = TARGETS.find(([el]) => el.contains(hit));
+        if (t) return act(t[0], t[1], px, py);
+        if (Input.shop) buy(hit.closest('#shop .card'));
       });
     },
 

@@ -776,3 +776,56 @@ body.spectating .crit-zone { opacity: .6; }
 [data-theme="hud"] .btn.primary:not(:disabled):hover, [data-theme="hud"] .btn.primary:focus-visible { color: #02070d; box-shadow: 0 0 20px rgba(60, 242, 255, .55); }
 [data-theme="hud"] .btn:not(:disabled):active, .ml-tile:active, .ml-back:active, .cl-btn:active, .card:not(:disabled):active { transform: translateY(1px) scale(.985); }
 @media (prefers-reduced-motion: reduce) { [data-theme="hud"] .btn::after { display: none; } }
+
+/* ---------- animated background (js/background.js): sits under every screen ---------- */
+#bgfx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.screen { z-index: 1; }
+
+/* ---------- Controls panel (js/controls.js) ---------- */
+/* gear button: bottom-right corner inside every menu card (beside the changelog) */
+.menu-card { position: relative; }
+.gear-btn { position: absolute; bottom: 14px; right: 14px; z-index: 2; width: 40px; height: 40px; padding: 7px;
+  display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--line); color: var(--me); cursor: pointer;
+  transition: border-color .12s, box-shadow .12s, transform .08s; }
+.gear-btn svg { width: 100%; height: 100%; transition: transform .4s; }
+.gear-btn:hover, .gear-btn:focus-visible { border-color: var(--me); box-shadow: 0 0 14px rgba(60, 242, 255, .35); }
+.gear-btn:hover svg, .gear-btn:focus-visible svg { transform: rotate(45deg); }
+.gear-btn:active { transform: scale(.95); }
+.gear-btn:focus-visible { outline: 2px solid var(--me); outline-offset: 2px; }
+.ctl-card { max-width: 460px; text-align: left; }
+.ctl-sec { border-top: 1px solid var(--line); padding: 14px 0; }
+.ctl-sec h3 { margin: 0 0 10px; font: 700 12px var(--font-display); letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+.ctl-bind { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ctl-cap { min-width: 132px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid var(--me); background: rgba(60, 242, 255, .06); padding: 8px 12px; }
+.ctl-cap kbd { font: 900 26px var(--font-display); letter-spacing: 2px; color: var(--me); }
+.ctl-cap kbd.mouse { font-size: 15px; letter-spacing: 2px; }
+.ctl-cap small { font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.ctl-wait { font: 700 14px var(--font-display); letter-spacing: 2px; color: var(--gold); animation: ctlBlink 1s steps(2) infinite; }
+.listening .ctl-cap { border-color: var(--gold); background: rgba(255, 181, 71, .08); }
+@keyframes ctlBlink { 50% { opacity: .35; } }
+.ctl-btns { display: flex; flex-direction: column; gap: 8px; flex: 1 1 160px; }
+.ctl-msg { min-height: 1.3em; margin: 8px 0 0; font-size: 13px; color: var(--heal); } .ctl-msg.bad { color: var(--op); }
+.ctl-help, .ctl-touch { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; } .ctl-help b { color: var(--text); }
+.ctl-switch { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.ctl-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ctl-track { flex: none; width: 44px; height: 24px; border: 1px solid var(--line); background: #061520; position: relative; transition: background .15s, border-color .15s; margin-top: 1px; }
+.ctl-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: var(--muted); transition: transform .15s, background .15s; }
+.ctl-switch input:checked + .ctl-track { border-color: var(--me); background: rgba(60, 242, 255, .15); }
+.ctl-switch input:checked + .ctl-track::after { transform: translateX(20px); background: var(--me); }
+.ctl-switch input:focus-visible + .ctl-track { outline: 2px solid var(--me); outline-offset: 2px; }
+.ctl-lbl { display: flex; flex-direction: column; gap: 3px; } .ctl-lbl b { font-size: 14px; } .ctl-lbl small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.ctl-shop.off { opacity: .5; } .ctl-shop.off .ctl-switch { cursor: default; }
+/* narrow phones: room code gets its own full row, Join + Spectate share the row below (Orbitron is wide) */
+@media (max-width: 480px) {
+  #rowJoin { flex-wrap: wrap; }
+  #rowJoin #joinCode { flex: 1 1 100%; }
+  #rowJoin .btn { flex: 1 1 0; }
+}
+@media (max-width: 480px) {   /* phones: changelog moves left so the gear never crowds it */
+  .menu-card .build { text-align: left; padding-right: 48px; }
+}
+.menu-card .build { position: relative; }
+.menu-card .build .gear-btn { bottom: auto; right: 0; top: 50%; transform: translateY(-50%); }
+.menu-card .build .gear-btn:active { transform: translateY(-50%) scale(.95); }
+.cl-btn-build { white-space: nowrap; }
+@media (max-width: 380px) { .cl-btn .cl-btn-arrow { display: none; } .cl-btn { gap: 6px; padding-left: 8px; padding-right: 8px; } }

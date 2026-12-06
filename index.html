@@ -9,14 +9,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=51">
+  <link rel="stylesheet" href="css/style.css?v=52">
   <!-- PeerJS: WebRTC data channels for online play (host browser acts as the server) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
 <body>
+  <canvas id="bgfx" aria-hidden="true"></canvas>
   <!-- ================= MENU ================= -->
   <section id="menu" class="screen active">
     <div class="menu-card">
+      <button class="gear-btn" type="button" aria-label="Controls" title="Controls"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M96.0 50.0 L78.0 63.5 L86.1 50.0 L78.0 36.5 Z M82.5 82.5 L60.3 79.3 L75.5 75.5 L79.3 60.3 Z M50.0 96.0 L36.5 78.0 L50.0 86.1 L63.5 78.0 Z M17.5 82.5 L20.7 60.3 L24.5 75.5 L39.7 79.3 Z M4.0 50.0 L22.0 36.5 L13.9 50.0 L22.0 63.5 Z M17.5 17.5 L39.7 20.7 L24.5 24.5 L20.7 39.7 Z M50.0 4.0 L63.5 22.0 L50.0 13.9 L36.5 22.0 Z M82.5 17.5 L79.3 39.7 L75.5 24.5 L60.3 20.7 Z" fill="currentColor"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="9"/></svg></button>
       <h1 class="logo" aria-label="ClickBots"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M51.9 46.7 L86.2 26.9 L65.0 24.0 L51.9 7.1 Z" fill="none" stroke="#3cf2ff" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"></path><path d="M53.9 50.0 L88.1 69.8 L80.0 50.0 L88.1 30.2 Z" fill="none" stroke="#3cf2ff" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"></path><path d="M51.9 53.3 L51.9 92.9 L65.0 76.0 L86.2 73.1 Z" fill="#3cf2ff"></path><path d="M48.1 53.3 L13.8 73.1 L35.0 76.0 L48.1 92.9 Z" fill="none" stroke="#3cf2ff" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"></path><path d="M46.1 50.0 L11.9 30.2 L20.0 50.0 L11.9 69.8 Z" fill="none" stroke="#3cf2ff" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"></path><path d="M48.1 46.7 L48.1 7.1 L35.0 24.0 L13.8 26.9 Z" fill="#ff3d5e"></path></svg><span class="logo-word">Click<b>Bots</b></span></h1>
       <p class="tag">Attack, repair, mine, upgrade. Last bot standing wins.</p>
 
@@ -69,13 +71,14 @@
         <button id="btnTutorial" class="btn ghost" type="button">How to play</button>
         <button id="btnUpgrades" class="btn ghost" type="button">Upgrades</button>
       </div>
-      <p class="build"><button id="btnChangelog" class="cl-btn" type="button" title="See what changed in each build"><span class="cl-btn-ico">📋</span><span>Changelog</span><span class="cl-btn-build">build 51</span><span class="cl-btn-arrow">›</span></button></p>
+      <p class="build"><button id="btnChangelog" class="cl-btn" type="button" title="See what changed in each build"><span class="cl-btn-ico">📋</span><span>Changelog</span><span class="cl-btn-build">build 52</span><span class="cl-btn-arrow">›</span></button></p>
     </div>
   </section>
 
   <!-- ================= LOBBY (host waiting) ================= -->
   <section id="lobby" class="screen">
     <div class="menu-card">
+      <button class="gear-btn" type="button" aria-label="Controls" title="Controls"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M96.0 50.0 L78.0 63.5 L86.1 50.0 L78.0 36.5 Z M82.5 82.5 L60.3 79.3 L75.5 75.5 L79.3 60.3 Z M50.0 96.0 L36.5 78.0 L50.0 86.1 L63.5 78.0 Z M17.5 82.5 L20.7 60.3 L24.5 75.5 L39.7 79.3 Z M4.0 50.0 L22.0 36.5 L13.9 50.0 L22.0 63.5 Z M17.5 17.5 L39.7 20.7 L24.5 24.5 L20.7 39.7 Z M50.0 4.0 L63.5 22.0 L50.0 13.9 L36.5 22.0 Z M82.5 17.5 L79.3 39.7 L75.5 24.5 L60.3 20.7 Z" fill="currentColor"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="9"/></svg></button>
       <h2>Waiting for opponent…</h2>
       <p>Share this room code · <b id="lobbyMode"></b></p>
       <div id="roomCode" class="room-code">-----</div>
@@ -152,18 +155,21 @@
     </div>
   </section>
 
-  <script src="js/config.js?v=51"></script>
-  <script src="js/server.js?v=51"></script>
-  <script src="js/ai.js?v=51"></script>
-  <script src="js/sfx.js?v=51"></script>
-  <script src="js/net.js?v=51"></script>
-  <script src="js/brand.js?v=51"></script>
-  <script src="js/upgrade-icons.js?v=51"></script>
-  <script src="js/ui.js?v=51"></script>
-  <script src="js/tutorial.js?v=51"></script>
-  <script src="js/upgrades-list.js?v=51"></script>
-  <script src="js/changelog.js?v=51"></script>
-  <script src="js/menu-layout.js?v=51"></script>
-  <script src="js/main.js?v=51"></script>
+  <script src="js/config.js?v=52"></script>
+  <script src="js/server.js?v=52"></script>
+  <script src="js/ai.js?v=52"></script>
+  <script src="js/sfx.js?v=52"></script>
+  <script src="js/net.js?v=52"></script>
+  <script src="js/brand.js?v=52"></script>
+  <script src="js/upgrade-icons.js?v=52"></script>
+  <script src="js/input.js?v=52"></script>
+  <script src="js/ui.js?v=52"></script>
+  <script src="js/tutorial.js?v=52"></script>
+  <script src="js/controls.js?v=52"></script>
+  <script src="js/upgrades-list.js?v=52"></script>
+  <script src="js/changelog.js?v=52"></script>
+  <script src="js/menu-layout.js?v=52"></script>
+  <script src="js/background.js?v=52"></script>
+  <script src="js/main.js?v=52"></script>
 </body>
 </html>

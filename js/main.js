@@ -227,7 +227,7 @@
       if (el.matches('.card, .abil-slot, #btnMute, .act, .bot, #node')) return null;          // game sounds handle these
       if (el.matches('.ml-back, .tut-back')) return 'back';
       if (el.matches('.tut-skip')) return 'close';
-      if (el.matches('#btnTutorial, #btnUpgrades, #btnChangelog')) return 'open';
+      if (el.matches('#btnTutorial, #btnUpgrades, .gear-btn, #btnChangelog')) return 'open';
       if (el.closest('.seg, .ml-tabs, #upgList .tabs, [role=tablist]') || el.matches('[data-mode], [role=tab], [role=radio]')) return 'tab';
       return 'click';
     };
@@ -253,6 +253,11 @@
     $('btnTutorial').onclick = () => Tutorial.open();
     Tutorial.maybeAutoOpen();
     $('btnUpgrades').onclick = () => UpgradeList.open();
+    document.querySelectorAll('.gear-btn').forEach(b => {
+      b.onclick = () => Controls.open();
+      const row = b.closest('.menu-card').querySelector(':scope > .build');   // sit on the changelog row when the card has one
+      if (row) row.appendChild(b);
+    });
     $('btnChangelog').onclick = () => Changelog.open();
     $('hpSelect').addEventListener('change', e => {
       const v = e.target.value;
